@@ -144,18 +144,22 @@
   function speak(parts) {
     if (!sound.voice) sound.voice = pickVoice();
     parts = parts.filter(Boolean);
-    if (!sound.on || !sound.voice || !window.speechSynthesis || !parts.length) return Promise.resolve();
+    if (!sound.on || !window.speechSynthesis || !parts.length) return Promise.resolve();
     return new Promise(function (res) {
-      var n = parts.length, finished = false;
+      var n = parts.length, finished = false, started = false, chars = parts.join('').length;
       function done() { if (finished) return; finished = true; duck(false); res(); }
-      setTimeout(done, 25000); // some phones never fire onend
+      // some devices never fire onend, or stay silent; never hold the story longer than the text needs
+      setTimeout(done, 2500 + chars * 110);
       duck(true);
-      parts.forEach(function (text, k) {
+      parts.forEach(function (text) {
         var u = new SpeechSynthesisUtterance(text);
-        u.voice = sound.voice; u.lang = sound.voice.lang; u.rate = 0.92;
+        if (sound.voice) u.voice = sound.voice;
+        u.lang = 'hi-IN'; u.rate = 0.92; // lang alone is enough where the device lists no voices
+        u.onstart = function () { started = true; $('#voicenote').hidden = true; };
         u.onend = u.onerror = function () { if (--n === 0) done(); };
         speechSynthesis.speak(u);
       });
+      setTimeout(function () { if (!started && !paused && sound.on) $('#voicenote').hidden = false; }, 2500);
     });
   }
   function setSound(on) {
