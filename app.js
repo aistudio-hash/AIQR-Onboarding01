@@ -112,7 +112,7 @@
   }
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () { sound.voice = pickVoice(); };
   function startAudio() { // must run inside a tap
-    sound.voice = pickVoice();
+    unlockVoice();
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!sound.ctx) {
@@ -139,28 +139,38 @@
     clearInterval(sound.timer); if (playing) sound.timer = setInterval(pluck, 900);
   }
   function duck(down) { if (sound.ctx) sound.music.gain.setTargetAtTime(down ? 0.35 : 1, sound.ctx.currentTime, 0.2); }
-  function hush() { if (window.speechSynthesis) speechSynthesis.cancel(); duck(false); }
-  // reads exactly the strings shown on screen, in order; resolves when the last one ends
-  function speak(parts) {
-    if (!sound.voice) sound.voice = pickVoice();
-    parts = parts.filter(Boolean);
-    if (!sound.on || !window.speechSynthesis || !parts.length) return Promise.resolve();
+  function hush() { voiceRun++; voiceEl.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); duck(false); }
+  // plays the pre-recorded Hindi clips for this shot in order; the shop name is the only part the device says
+  var voiceEl = new Audio(), voiceRun = 0, SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  function unlockVoice() { voiceEl.src = SILENCE; var pr = voiceEl.play(); if (pr && pr.catch) pr.catch(function () {}); }
+  function playClip(src, run) {
     return new Promise(function (res) {
-      var n = parts.length, finished = false, started = false, chars = parts.join('').length;
-      function done() { if (finished) return; finished = true; duck(false); res(); }
-      // some devices never fire onend, or stay silent; never hold the story longer than the text needs
-      setTimeout(done, 2500 + chars * 110);
-      duck(true);
-      parts.forEach(function (text) {
-        var u = new SpeechSynthesisUtterance(text);
-        if (sound.voice) u.voice = sound.voice;
-        u.lang = 'hi-IN'; u.rate = 0.92; // lang alone is enough where the device lists no voices
-        u.onstart = function () { started = true; $('#voicenote').hidden = true; };
-        u.onend = u.onerror = function () { if (--n === 0) done(); };
-        speechSynthesis.speak(u);
-      });
-      setTimeout(function () { if (!started && !paused && sound.on) $('#voicenote').hidden = false; }, 2500);
+      var guard = setTimeout(end, 15000);
+      function end() { clearTimeout(guard); voiceEl.onended = voiceEl.onerror = null; res(); }
+      voiceEl.onended = voiceEl.onerror = end;
+      voiceEl.src = src;
+      var pr = voiceEl.play(); if (pr && pr.catch) pr.catch(end);
     });
+  }
+  function sayName(text, run) { // device voice for the shop name only
+    if (!window.speechSynthesis || !text) return Promise.resolve();
+    return new Promise(function (res) {
+      var u = new SpeechSynthesisUtterance(text), guard = setTimeout(res, 2000 + text.length * 150);
+      u.lang = 'en-IN'; u.onend = u.onerror = function () { clearTimeout(guard); res(); };
+      speechSynthesis.speak(u);
+    });
+  }
+  async function speakShot(id) {
+    if (!sound.on) return;
+    var run = ++voiceRun;
+    var list = [].concat(VOICE[cat.id + '|' + id + '|0'] || [], VOICE[cat.id + '|' + id + '|1'] || [], id === 'compare' ? VOICE.foot : []);
+    duck(true);
+    for (var k = 0; k < list.length && run === voiceRun && sound.on; k++) {
+      while (paused && run === voiceRun) await new Promise(function (r) { setTimeout(r, 100); });
+      if (run !== voiceRun) break;
+      await (typeof list[k] === 'string' ? playClip(list[k], run) : sayName(state[list[k].n === 'shop' ? 'shop' : 'category'], run));
+    }
+    if (run === voiceRun) duck(false);
   }
   function setSound(on) {
     sound.on = on;
@@ -189,7 +199,7 @@
     caption(line, sub, foot);
     renderChapters(i);
     hush();
-    return speak([line, sub, foot]); // the voice reads what the screen shows
+    return speakShot(s.id); // the voice reads what the screen shows
   }
   async function playStory() {
     runId++; setPaused(false);
@@ -211,7 +221,7 @@
     paused = p;
     document.body.classList.toggle('paused', p);
     var b = $('#pause'); b.innerHTML = p ? ICON.play : ICON.pause; b.append(el('span', null, p ? t('play') : t('pause')));
-    if (window.speechSynthesis) { p ? speechSynthesis.pause() : speechSynthesis.resume(); }
+    if (p) { voiceEl.pause(); if (window.speechSynthesis) speechSynthesis.pause(); } else { if (voiceEl.src && voiceEl.src.indexOf('audio/') > -1 && !voiceEl.ended) { var rp = voiceEl.play(); if (rp && rp.catch) rp.catch(function () {}); } if (window.speechSynthesis) speechSynthesis.resume(); }
     musicLevel();
   }
 
