@@ -1,5 +1,7 @@
 # Renders the Hindi story lines to audio/*.mp3 and writes voice.js (needs espeak-ng + ffmpeg).
-# shortcut: robotic espeak voice so it works offline on every phone; swap in a recorded or neural Hindi voice by re-running with another engine.
+# Engines: default espeak-ng (robotic, no setup); ENGINE=indic uses AI4Bharat Indic-TTS (FastPitch+HiFiGAN, Indian speakers),
+# needs its venv with the model at INDIC_DIR (default /home/user/tts-work/model/hi) and SPEAKER (female|male).
+# shortcut: Indic-TTS is a research model, so run this once per script change and commit the mp3s.
 import json, re, subprocess, hashlib, os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 data = json.loads(subprocess.check_output(['node', '-e', "const c=require('./config.js');console.log(JSON.stringify({S:c.STORY,C:c.CATEGORIES,H:c.SHOTS}))"], cwd=root))
@@ -17,15 +19,26 @@ def spoken(t):
     for a, b in SAY: t = re.sub(a, b, t)
     return t
 
+ENGINE = os.environ.get('ENGINE', 'espeak')
+SPEAKER_TAG = os.environ.get('SPEAKER', '') if ENGINE == 'indic' else ''
+if ENGINE == 'indic':
+    d = os.environ.get('INDIC_DIR', '/home/user/tts-work/model/hi')
+    from TTS.utils.synthesizer import Synthesizer
+    SYN = Synthesizer(d + '/fastpitch/best_model.pth', d + '/fastpitch/config.json', d + '/fastpitch/speakers.pth', None,
+                      d + '/hifigan/best_model.pth', d + '/hifigan/config.json', None, None, False)
+    SPEAKER = os.environ.get('SPEAKER', 'female')
 files, voice = {}, {}
 def clip(text):
     sp = spoken(text).strip()
-    h = hashlib.sha1(sp.encode()).hexdigest()[:10]
+    h = hashlib.sha1((ENGINE + SPEAKER_TAG + sp).encode()).hexdigest()[:10]
     f = 'audio/%s.mp3' % h
     if not os.path.exists(os.path.join(root, f)):
         wav = '/tmp/_v.wav'
-        subprocess.check_call(['espeak-ng', '-v', 'hi', '-s', '135', '-p', '45', '-a', '160', sp, '-w', wav])
-        subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '24000', '-b:a', '48k', os.path.join(root, f)])
+        if ENGINE == 'indic':
+            out = SYN.tts(sp.replace('।', ','), speaker_name=SPEAKER)
+            SYN.save_wav(out, wav)
+        else: subprocess.check_call(['espeak-ng', '-v', 'hi', '-s', '135', '-p', '45', '-a', '160', sp, '-w', wav])
+        subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '24000', '-b:a', '64k', os.path.join(root, f)])
     return f
 
 def items(tpl, cat):
