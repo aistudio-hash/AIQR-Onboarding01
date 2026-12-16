@@ -20,7 +20,8 @@ def spoken(t):
     return t
 
 ENGINE = os.environ.get('ENGINE', 'espeak')
-SPEAKER_TAG = os.environ.get('SPEAKER', '') if ENGINE == 'indic' else ''
+TEMPO = os.environ.get('TEMPO', '1.18')  # speaking speed, pitch kept
+SPEAKER_TAG = (os.environ.get('SPEAKER', '') + TEMPO) if ENGINE == 'indic' else ''
 if ENGINE == 'indic':
     d = os.environ.get('INDIC_DIR', '/home/user/tts-work/model/hi')
     from TTS.utils.synthesizer import Synthesizer
@@ -38,7 +39,7 @@ def clip(text):
             out = SYN.tts(sp.replace('।', ','), speaker_name=SPEAKER)
             SYN.save_wav(out, wav)
         else: subprocess.check_call(['espeak-ng', '-v', 'hi', '-s', '135', '-p', '45', '-a', '160', sp, '-w', wav])
-        subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '24000', '-b:a', '64k', os.path.join(root, f)])
+        subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', wav, '-af', 'atempo=%s' % TEMPO if ENGINE == 'indic' else 'anull', '-ac', '1', '-ar', '24000', '-b:a', '64k', os.path.join(root, f)])
     return f
 
 def items(tpl, cat):
