@@ -1,0 +1,148 @@
+/* Slide 1: cinematic scroll intro. Everything is scoped to #intro so the onboarding app is untouched. */
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20B9,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20B9,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(fonts/poppins-devanagari-500-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fonts/poppins-devanagari-600-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"Noto Sans Gujarati";font-weight:500;font-display:swap;src:url(fonts/noto-sans-gujarati-gujarati-500-normal.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC,U+A830-A839}
+@font-face{font-family:"Noto Sans Gujarati";font-weight:600;font-display:swap;src:url(fonts/noto-sans-gujarati-gujarati-600-normal.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC,U+A830-A839}
+
+.intro{
+  --h:100svh;--len:4.8;
+  --bg:#130d0a;--ink:#f7eee0;--ink2:rgba(247,238,224,.68);--line:rgba(247,238,224,.16);
+  --gold:#e3c78f;--terra:#e08a68;--panel:rgba(26,17,12,.62);--scrim:19,13,10;
+  --ph-bg:#1b120d;--ph-card:#2a1c14;--ph-ink:#f6ecdc;
+  position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);
+  font-family:Poppins,"Noto Sans Gujarati","Hind",system-ui,sans-serif;
+  transition:opacity .55s ease,background-color .5s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.intro[data-theme=light]{
+  --bg:#f5ede0;--ink:#2b1c14;--ink2:rgba(43,28,20,.66);--line:rgba(43,28,20,.16);
+  --gold:#98702a;--terra:#a8452b;--panel:rgba(250,243,231,.7);--scrim:250,243,231;
+  --ph-bg:#fbf6ec;--ph-card:#fff;--ph-ink:#2b1c14;
+}
+.intro.out{opacity:0;pointer-events:none}
+body.intro-on{overflow:hidden}
+body.intro-on #app{visibility:hidden}
+
+.i-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;outline:none}
+.i-scroll::-webkit-scrollbar{display:none}
+.i-track{height:calc(var(--h) * var(--len));position:relative}
+.i-stage{position:sticky;top:0;height:var(--h);overflow:hidden;contain:layout paint}
+.i-bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#3a2519,var(--bg))}
+.intro[data-theme=light] .i-bg{background:radial-gradient(120% 90% at 50% 40%,#fff6e6,#eadcc4)}
+.i-canvas,.i-posters{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease}
+.i-ready .i-canvas,.i-ready .i-posters{opacity:1}
+.i-posters img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform}
+.i-vignette{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(var(--scrim),.62),rgba(var(--scrim),0) 34%),linear-gradient(to top,rgba(var(--scrim),.55),rgba(var(--scrim),0) 28%),radial-gradient(130% 100% at 50% 50%,rgba(0,0,0,0) 62%,rgba(0,0,0,.28))}
+.intro[data-theme=light] .i-vignette{background:linear-gradient(to bottom,rgba(var(--scrim),.9),rgba(var(--scrim),.55) 22%,rgba(var(--scrim),0) 46%),linear-gradient(to top,rgba(var(--scrim),.6),rgba(var(--scrim),0) 26%),radial-gradient(130% 100% at 50% 50%,rgba(0,0,0,0) 66%,rgba(60,35,10,.14))}
+.i-dim{position:absolute;inset:0;pointer-events:none;background:rgba(var(--scrim),.55);opacity:0;visibility:hidden;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+
+/* top bar: the only chrome */
+.i-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(14px,env(safe-area-inset-top)) clamp(14px,3vw,32px) 0}
+.i-top .brand{font:600 21px/1 Poppins,sans-serif;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.i-tools{display:flex;align-items:center;gap:8px}
+.i-top select,.i-top button{font:500 13px/1 Poppins,"Noto Sans Gujarati",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;height:40px;padding:0 14px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.i-top select{appearance:none;-webkit-appearance:none;padding:0 14px;min-width:64px;text-align:center;text-align-last:center}
+.i-top select option{color:#222;background:#fff}
+.i-top .i-theme{width:40px;padding:0;display:grid;place-items:center}
+.i-top .i-theme svg{width:18px;height:18px}
+.i-top .i-sun{display:none}
+.intro[data-theme=light] .i-sun{display:block}.intro[data-theme=light] .i-moon{display:none}
+.i-top select:focus-visible,.i-top button:focus-visible,.i-cta:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.i-top button:hover,.i-top select:hover{border-color:var(--gold)}
+
+/* the one hook line */
+.i-hook{position:absolute;left:50%;top:clamp(78px,15svh,150px);transform:translateX(-50%);width:min(92vw,980px);margin:0;text-align:center;
+  font:600 clamp(24px,4vw,52px)/1.22 Poppins,"Noto Sans Gujarati",sans-serif;letter-spacing:-.012em;color:var(--ink);text-wrap:balance;pointer-events:none;z-index:3;
+  text-shadow:0 2px 22px rgba(var(--scrim),.55)}
+.i-hook .w{display:inline-block;white-space:pre;will-change:transform,opacity}
+.i-hook .w.t{color:var(--terra)}
+.i-hook .w.g{color:var(--gold)}
+.i-hook[lang=hi],.i-hook[lang=gu]{line-height:1.38}
+
+/* reward-phase chips projected from 3D */
+.i-chip{position:absolute;left:0;top:0;z-index:3;opacity:0;pointer-events:none;will-change:transform,opacity;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font:600 clamp(15px,2vw,20px)/1 Poppins,sans-serif;color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:8px}
+.i-chip svg{width:20px;height:20px}
+.i-bill b{font-weight:600;letter-spacing:.02em}
+
+/* phone */
+.i-phone{position:absolute;left:50%;top:50%;z-index:4;height:min(84%,700px);aspect-ratio:9/18.6;max-width:92vw;transform:translate(-50%,-50%);opacity:0;pointer-events:none;will-change:transform,opacity;
+  border-radius:11% / 5.4%;background:#0b0705;padding:2.6%;box-shadow:0 0 0 1.5px rgba(255,255,255,.14) inset,0 30px 80px rgba(0,0,0,.5)}
+.i-screen{position:relative;width:100%;height:100%;border-radius:9% / 4.4%;background:var(--ph-bg);color:var(--ph-ink);overflow:hidden;font-size:clamp(11px,min(2.6vw,1.9svh),17px)}
+.i-notch{position:absolute;left:50%;top:1.6%;width:26%;height:2.2%;transform:translateX(-50%);background:#0b0705;border-radius:99px;z-index:6}
+.i-modes{position:absolute;top:6.5%;left:0;right:0;display:flex;justify-content:center;gap:.8em;z-index:5}
+.i-modes i{width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center;background:var(--ph-card);border:1px solid var(--line);opacity:.5;transition:none}
+.i-modes i svg{width:1.4em;height:1.4em}
+.i-s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1em;padding:16% 8% 8%;opacity:0;will-change:opacity,transform}
+.i-ticket{position:relative;width:100%;padding:1.8em 1em;border-radius:1.1em;text-align:center;background:linear-gradient(135deg,#e9cf98,#c79a4b);color:#2b1c14;
+  -webkit-mask:radial-gradient(circle .8em at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle .8em at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle .8em at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle .8em at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.i-ticket big{display:block;font:600 3.6em/1 Poppins,sans-serif}
+.i-code{font:600 1.5em/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;margin-top:.7em;min-height:1.2em;padding-top:.7em;border-top:2px dashed rgba(43,28,20,.35)}
+.i-wheelbox{position:relative;width:78%;aspect-ratio:1}
+.i-wheel{position:absolute;inset:0;border-radius:50%;border:.35em solid #c79a4b;background:conic-gradient(#e9cf98 0 60deg,#6d4a30 0 120deg,#d8b777 0 180deg,#8a5a37 0 240deg,#e9cf98 0 300deg,#6d4a30 0 360deg);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.i-wheel span{position:absolute;left:50%;top:50%;font:600 1.2em/1 Poppins,sans-serif;color:#2b1c14;transform-origin:0 0}
+.i-wheel span.d{color:#f6ecdc}
+.i-hub{position:absolute;left:50%;top:50%;width:14%;height:14%;transform:translate(-50%,-50%);border-radius:50%;background:#2b1c14;border:.25em solid #e9cf98;z-index:2}
+.i-pin{position:absolute;left:50%;top:-4%;width:9%;aspect-ratio:1;transform:translateX(-50%) rotate(45deg);background:#b5543a;border-radius:50% 50% 8% 50%;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.i-scratch{position:relative;width:100%;aspect-ratio:1.7;border-radius:1em;overflow:hidden;background:linear-gradient(135deg,#fff7e2,#f0d9a4);color:#2b1c14;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.i-scratch b{font:600 2.8em/1 Poppins,sans-serif}
+.i-scratch canvas{position:absolute;inset:0;width:100%;height:100%}
+.i-finger{position:absolute;width:3.2em;height:3.2em;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),rgba(255,255,255,.18) 60%,rgba(255,255,255,0));transform:translate(-50%,-50%);z-index:3}
+.i-bill-card{width:100%;background:var(--ph-card);border:1px solid var(--line);border-radius:1.1em;padding:1.3em;display:flex;flex-direction:column;align-items:center;gap:.6em}
+.i-bill-card .old{font:500 1.4em/1 Poppins,sans-serif;color:var(--ink2);text-decoration:line-through;text-decoration-thickness:.12em}
+.i-bill-card .new{font:600 3.4em/1 Poppins,sans-serif;color:var(--gold)}
+.i-bill-card .off{font:600 1.05em/1 Poppins,sans-serif;background:var(--terra);color:#fff;border-radius:99px;padding:.5em .9em}
+.i-field{width:100%;height:3.2em;border-radius:.9em;background:var(--ph-card);border:1px solid var(--line);display:flex;align-items:center;padding:0 1em;font:500 1.05em/1 Poppins,"Noto Sans Gujarati",sans-serif;gap:.3em}
+.i-field em{width:.12em;height:1.2em;background:var(--gold);animation:i-blink 1s steps(1) infinite}
+.i-avatar{width:4.6em;height:4.6em;border-radius:50%;background:linear-gradient(135deg,#e9cf98,#b5543a);display:grid;place-items:center}
+.i-avatar svg{width:2.2em;height:2.2em}
+.i-consent{width:100%;display:flex;align-items:center;gap:.8em;font:500 1em/1.3 Poppins,"Noto Sans Gujarati",sans-serif;position:relative}
+.i-box{flex:none;width:1.7em;height:1.7em;border-radius:.45em;border:2px solid var(--gold);display:grid;place-items:center;background:transparent}
+.i-box svg{width:1.1em;height:1.1em;stroke:#2b1c14;opacity:0}
+.i-tap{position:absolute;left:.85em;top:50%;width:2.6em;height:2.6em;border-radius:50%;border:2px solid var(--gold);transform:translate(-50%,-50%) scale(.3);opacity:0}
+.i-go{width:100%;height:3.2em;border-radius:99px;background:var(--gold);color:#2b1c14;display:grid;place-items:center;margin-top:.4em}
+.i-go svg{width:1.5em;height:1.5em}
+.i-chat{padding:0;justify-content:flex-start;gap:0;background:#0e1a16}
+.intro[data-theme=light] .i-chat{background:#e8efe6}
+.i-chat-head{width:100%;padding:16% 5% 4%;display:flex;align-items:center;gap:.8em;background:#0f5b4d;color:#fff}
+.i-chat-head .i-avatar{width:2.9em;height:2.9em}.i-chat-head .i-avatar svg{width:1.5em;height:1.5em}
+.i-chat-head i{width:.55em;height:.55em;border-radius:50%;background:#7ee08a;margin-left:auto}
+.i-chat-body{flex:1;width:100%;padding:1.2em .9em;display:flex;flex-direction:column;gap:.7em}
+.i-bubble{max-width:88%;background:#fff;color:#1d2b25;border-radius:.2em 1em 1em 1em;padding:.8em .9em;font:500 1.05em/1.35 Poppins,"Noto Sans Gujarati",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:.5em;transform-origin:0 0}
+.i-bubble .offer{display:flex;align-items:center;gap:.6em;background:#f7efe0;border-radius:.7em;padding:.5em .7em;font-weight:600;color:#7a5410}
+.i-bubble .offer svg{width:1.8em;height:1.8em;flex:none}
+.i-bubble small{align-self:flex-end;color:#6a7d75;font-size:.72em;font-weight:500}
+.i-bubble.alt{background:#d8f4c9;align-self:flex-end;border-radius:1em .2em 1em 1em;opacity:0}
+@keyframes i-blink{50%{opacity:0}}
+
+/* scroll hint + final button */
+.i-hint{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;width:22px;height:38px;border:1.5px solid var(--ink2);border-radius:99px;pointer-events:none;opacity:.8}
+.i-hint i{position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--gold);animation:i-hint 1.8s ease-in-out infinite}
+@keyframes i-hint{0%{transform:translateY(0);opacity:0}25%{opacity:1}80%{transform:translateY(13px);opacity:0}100%{opacity:0}}
+.i-cta{position:absolute;left:50%;bottom:max(34px,calc(env(safe-area-inset-bottom) + 20px));transform:translateX(-50%);z-index:6;opacity:0;pointer-events:none;
+  font:600 clamp(15px,1.6vw,18px)/1 Poppins,"Noto Sans Gujarati",sans-serif;color:#2b1c14;background:linear-gradient(135deg,#efd9a6,#c9a35a);border:0;border-radius:999px;padding:18px 34px;cursor:pointer;white-space:nowrap;box-shadow:0 12px 40px rgba(201,163,90,.38),0 0 0 1px rgba(255,255,255,.35) inset}
+.i-cta:hover{filter:brightness(1.06)}
+.i-cta.on{pointer-events:auto}
+
+/* still/reduced-motion layout */
+.intro.static .i-track{height:var(--h)}
+.intro.static .i-canvas{display:none}
+.intro[data-theme=light] .i-hook{text-shadow:0 0 26px rgba(250,243,231,.95),0 0 8px rgba(250,243,231,.8)}
+.intro.static .i-scroll{overflow:hidden}
+.intro.static .i-hint{display:none}
+.intro.static .i-hook{opacity:1!important}
+.intro.static .i-cta{opacity:1;pointer-events:auto}
+@media (max-width:520px){
+  .i-top .brand{font-size:18px}
+  .i-top select{min-width:52px;padding:0 10px}
+  .i-top .i-skip{padding:0 12px}
+  .i-hook{top:clamp(76px,13svh,120px)}
+}
+@media (prefers-reduced-motion:reduce){.i-hint i{animation:none}}
+
+/* clean frames for the fallback stills */
+.intro.i-bare .i-hook,.intro.i-bare .i-chip,.intro.i-bare .i-phone,.intro.i-bare .i-top,.intro.i-bare .i-hint,.intro.i-bare .i-cta,.intro.i-bare .i-dim,.intro.i-bare .i-vignette{display:none!important}
