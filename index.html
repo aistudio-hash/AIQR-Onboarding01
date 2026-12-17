@@ -1,94 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172038">
-<title>AIQR for your shop</title>
-<meta name="claude:search" content="An auto-playing onboarding story for AIQR, a QR stand for small Indian shops. The owner types a business name and type, then watches a one-minute illustrated story: customers who never return, then the same day with AIQR's QR scan, WhatsApp thank-you, gold scratch card and offers, ending in a 5x comparison, a details form and plan choice. Real shop photos per business type, Hindi voiceover with music, English screens, for phone and desktop.">
+<meta name="theme-color" content="#FAF5ED">
+<title>Amuwa AIQR: your business, in nine scenes</title>
+<meta name="claude:search" content="An interactive short film in nine chapters that onboards a business onto a QR-code customer engagement and rewards service. Short witty scenes set up a problem, then a live demo and a few questions: category, address, social and WhatsApp, website, booking, analytics, an ROI calculator and plans. Warm espresso and gold look, light and dark themes, five languages. Also called a cinematic onboarding story.">
+<meta name="description" content="Nine short scenes to set up Amuwa AIQR for your business: rewards, location, social, WhatsApp, website, booking, analytics, ROI and plans. One Scan. Multiple Solutions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ob/ob.css">
+<link rel="stylesheet" href="ob/demos.css">
+<link rel="stylesheet" href="ob/cine.css">
+<script>
+  // set the theme before first paint so there is no flash
+  (function () {
+    var t = ''; try { t = (JSON.parse(localStorage.getItem('aiqr_ob_v1') || '{}') || {}).theme || ''; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  })();
+</script>
 </head>
-<body data-view="start">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="ppl" viewBox="0 0 20 28"><circle cx="10" cy="6" r="5"/><path d="M2 28 Q2 13 10 13 Q18 13 18 28 Z"/></symbol>
-</svg>
-<div id="app">
-  <header id="top">
-    <span class="brand">AIQR</span>
-    <ol id="chapters" aria-label="Story progress"></ol>
-  </header>
+<body>
+<noscript><p style="padding:24px">Please turn on JavaScript to set up Amuwa AIQR.</p></noscript>
+<div id="app" class="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div id="stage" aria-hidden="true">
-    <div id="photo"><img alt="" decoding="async"><div class="pshutter"></div>
-      <div class="plaque"><b data-shop></b><span data-type></span></div>
-      <div class="standcard"><svg class="qr" viewBox="0 0 7 7"></svg><b>AIQR</b><span data-t="scanJoin"></span></div>
-    </div>
-    <div class="ov rewind-fx"><i></i><i></i><i></i><b>&#9664;&#9664;</b></div>
-    <span class="ov chip sale s1" data-sale="0"></span><span class="ov chip sale s2" data-sale="1"></span><span class="ov chip sale s3" data-sale="2"></span>
-    <div class="ov bill"><p class="bill-head"><b data-shop></b><span data-t="bill"></span></p><p class="bill-row"><span data-product="0"></span><span data-price="0"></span></p><p class="bill-row miss"><span data-t="customer"></span><span data-t="unknown"></span></p><p class="bill-row miss"><span data-t="phone"></span><span data-t="unknown"></span></p></div>
-    <div class="ov calendar"><span data-day="1"></span><span data-day="7"></span><span data-day="15"></span><span data-day="30"></span></div>
-    <div class="ov scrim stat"><div class="grid20" data-lit="1"></div></div>
-
-    <div class="ov phone join">
-      <p class="ph-head"><b data-shop></b><span data-t="joinGift"></span></p>
-      <p class="ph-field"><span class="typed" data-name></span></p>
-      <p class="ph-field"><span class="typed late">98••• ••421</span></p>
-      <p class="ph-btn" data-t="joinBtn"></p>
-    </div>
-    <span class="ov chip notif" data-t="newLead"></span>
-
-    <div class="ov phone chat">
-      <p class="chat-head"><i></i><b data-shop></b></p>
-      <p class="bubble" data-t="waMessage"></p>
-      <div class="gift">
-        <p class="gift-top"><span data-t="gift"></span><b data-shop></b></p>
-        <div class="prize">
-          <b data-offer="big"></b><span data-offer="small"></span><code data-coupon></code><small data-t="valid"></small>
-          <div class="scratch"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="ov phone list">
-      <p class="ph-head"><b data-t="listTitle"></b></p>
-      <ul class="names"></ul>
-      <p class="ph-btn" data-t="sendOffer"></p>
-      <p class="sent" data-t="sent"></p>
-      <span class="fly f1"></span><span class="fly f2"></span><span class="fly f3"></span>
-    </div>
-
-    <span class="ov chip coupon k1" data-back="0"></span><span class="ov chip coupon k2" data-back="1"></span><span class="ov chip coupon k3" data-back="2"></span>
-
-    <div class="ov scrim compare">
-      <div class="side-a"><p data-t="without"></p><div class="grid20" data-lit="1"></div><p class="ret" data-ret="1"></p></div>
-      <div class="side-b"><p data-t="withAiqr"></p><div class="grid20" data-lit="5"></div><p class="ret" data-ret="5"></p></div>
-      <b class="stamp">5x</b>
-    </div>
-    <span class="ov glow"></span>
-    <div class="ov confetti"></div>
-  </div>
-
-  <section id="side">
-    <div id="caption" aria-live="polite">
-      <h1 id="line"></h1>
-      <p id="sub"></p>
-      <p id="foot"></p>
-    </div>
-    <div id="controls">
-      <button id="pause" type="button" class="ctl"></button>
-      <button id="sound" type="button" class="ctl" aria-pressed="true"></button>
-      <button id="skip" type="button" class="ctl ghost"></button>
-    </div>
-    <div id="panel"></div>
-  </section>
-</div>
+<!-- existing project modules, reused: CONFIG.saveUrl and the lead helpers from story.html -->
 <script src="config.js"></script>
-<script src="voice.js"></script>
 <script src="logic.js"></script>
-<script src="scenes.js"></script>
-<script src="app.js"></script>
+
+<script src="ob/pricing.js"></script>
+<script src="ob/industries.js"></script>
+<script src="ob/calc.js"></script>
+<script src="ob/rules.js"></script>
+<script src="ob/config.js"></script>
+<script src="ob/core.js"></script>
+<script src="ob/lang/en.js"></script>
+<script src="ob/lang/hi.js"></script>
+<script src="ob/lang/mr.js"></script>
+<script src="ob/lang/hing.js"></script>
+<script src="ob/lang/mren.js"></script>
+<script src="ob/sfmap.js"></script>
+<script src="ob/assets.js"></script>
+<script src="ob/ui.js"></script>
+<script src="ob/motion.js"></script>
+<script src="ob/stage.js"></script>
+<script src="ob/c1.js"></script>
+<script src="ob/c2.js"></script>
+<script src="ob/c3.js"></script>
+<script src="ob/c4.js"></script>
+<script src="ob/c5.js"></script>
+<script src="ob/c6.js"></script>
+<script src="ob/c7.js"></script>
+<script src="ob/c8.js"></script>
+<script src="ob/c9.js"></script>
+<script src="ob/app.js"></script>
 </body>
 </html>
