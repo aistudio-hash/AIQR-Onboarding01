@@ -6,7 +6,7 @@
 
 | # | Scenes | Live demo | Asks |
 |---|--------|-----------|------|
-| 1 Rewards | cafe-billing, customer-leaves, qr-scan | customer phone: Coupon (₹150, 10%, ₹135), Wheel (result read from the real final angle), Scratch (pointer + Reveal button) | nothing |
+| 1 Scroll film | none (one hook line: "Warning: Your customers might actually come back.") | six photographic scenes scrubbed by scroll: enter café, ₹150 bill + AIQR standee, scan, rewards (Coupon / Wheel / Scratch, illustrative 10%: ₹150 → ₹135), opt-in + WhatsApp offer, return + CTA to slide 2 | nothing |
 | 2 Your business | none | searchable category list, name, optional referral, storefront with live signboard | category, name, referral |
 | 3 Location | none (story lines, then progressive address) | maps phone + the owner's own storefront, route animates | address, locality, city, state, PIN, maps link |
 | 4 Social & WhatsApp (2 acts) | social-scroll; closed-shop, late-night-enquiry | Instagram/Facebook phones; WhatsApp night-shift chat (simulated) | IG, FB (+ "don't have"); number, API yes/no/not sure |
@@ -23,7 +23,8 @@ Back / Continue / Skip animation / Save & resume / assistance / language / theme
 - `assets.js` central asset registry (`A.assets`). Components ask for art by key and never hard-code a path. `A.fitSign` fits a business name into a signboard (one line, then two, then smaller).
 - `motion.js` shared timeline (`line / scene / run / wait / clear`, `skip`, `cancel`). Timers are cancelled on navigation. `*word*` in a string becomes an emphasised keyword.
 - `stage.js` stage (art + kinetic copy + live demo + question card), `A.storefront`, `A.stage.mount`.
-- `c1.js`–`c9.js` the chapters. `app.js` shell: header, footer, navigation, save & resume, assistance.
+- `film.js` + `film.css` Slide 1 only: the scroll film (`A.film`). Photos in `img/film/` (six AI-generated stills, 1672×941 WebP, see `img/film/README_FIRST.txt`); every word, the AIQR code, bill, reward screens and WhatsApp UI are live HTML/CSS over them. All CSS is scoped under `.film`; `stage.js` `mountFilm` mounts it, so slides 2–9 are untouched. Camera = per-scene keyframes (landscape `L`, portrait `P`); scenes change through a warm colour dip, never a morph, because the stills are close but not identical. `?film=still`, reduced motion, Save-Data or a weak device give a stacked still version with no scroll scrubbing. Skip intro, Escape and the final button all go to slide 2.
+- `c1.js`–`c9.js` the chapters (c1 only hands over to the film). `app.js` shell: header, footer, navigation, save & resume, assistance.
 - `core.js` state, i18n, draft. `rules.js` validation. `calc.js` ROI maths. `pricing.js` official plans. `industries.js` 15 business types.
 - `lang/{en,hi,mr,hing,mren}.js` every string. `cine.css` stage, `ob.css` shell and tokens, `demos.css` demo components.
 

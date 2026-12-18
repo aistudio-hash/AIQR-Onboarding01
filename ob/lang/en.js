@@ -803,6 +803,28 @@
     'i.pharmacy.chatQ': 'Is my monthly medicine in stock?',
     'i.pharmacy.chatA': 'Hello! Thank you for contacting us. Please share the medicine name and we will check stock for you. For medical advice, please speak to your doctor.',
     'i.pharmacy.agQ': 'Can you keep my monthly medicines ready?',
-    'i.pharmacy.agA': 'Yes, I can pass your pickup request to the pharmacy team. For medical advice, please speak to your doctor or pharmacist.'
+    'i.pharmacy.agA': 'Yes, I can pass your pickup request to the pharmacy team. For medical advice, please speak to your doctor or pharmacist.',
+    // slide 1 film
+    "film.aria": "Animated story: a customer visits a café, pays, scans the AIQR standee, finds rewards, opts in to offers and returns.",
+    "film.h1": "Warning:",
+    "film.h2": "Your customers might",
+    "film.h3": "actually *come back*.",
+    "film.skip": "Skip intro",
+    "film.scroll": "Scroll to continue the story",
+    "film.cta": "Let's build your business.",
+    "film.sample": "Sample bill",
+    "film.item": "Café latte",
+    "film.total": "Total",
+    "film.yourbill": "Your bill",
+    "film.saved": "You saved ₹{n}",
+    "film.ill": "Illustrative demo. Not a real offer.",
+    "film.stay": "Stay connected?",
+    "film.optin": "Send me offers from {shop} on WhatsApp",
+    "film.optnote": "Your choice. Stop any time.",
+    "film.connect": "Connect",
+    "film.connected": "Connected",
+    "film.offer": "Weekend treat: 10% off your next coffee. See you soon!",
+    "film.next": "The next day",
+    "film.welcome": "Welcome back!"
   };
 })();

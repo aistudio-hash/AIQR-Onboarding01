@@ -68,11 +68,26 @@
     };
   }
 
+  // A chapter that is one self-contained scroll film (slide 1). It keeps the same controller shape the shell expects.
+  function mountFilm(view, n, def, o) {
+    var root = h('section', { class: 'ch ch-' + n + ' l-film' }), f;
+    view.replaceChildren(root); f = def.film(root, { noIntro: !!o.instant });
+    var ctl = {
+      root: root, acts: 1, act: 0, info: {}, playing: function () { return false; }, skip: function () {}, replay: function () {}, goAct: function () {},
+      rerender: function () { var st = f.scrollTop(); f.destroy(); f = def.film(root, { scroll: st, noIntro: true }); },
+      destroy: function () { f.destroy(); }, onAct: o.onAct, onReady: o.onReady, dockEl: null, liveEl: null
+    };
+    A.stage.ctl = ctl; if (ctl.onReady) ctl.onReady();
+    var seen = Object.assign({}, A.state.seen); seen[n + '.0'] = 1; A.set({ seen: seen, act: 0 }, true);
+    return ctl;
+  }
+
   // ---------- mount ----------
   A.stage = {
     mount: function (view, n, o) {
       o = o || {};
       var def = A.chapters[n] ? A.chapters[n]() : { acts: [function () { return {}; }] };
+      if (def.film) return mountFilm(view, n, def, o);
       var root = h('section', { class: 'ch ch-' + n + (def.layout ? ' l-' + def.layout : '') });
       var artEl = h('div', { class: 'art', 'aria-hidden': 'true' }), body = h('div', { class: 'sbody' });
       var top = h('div', { class: 'stg' }), copy = h('div', { class: 'copy', role: 'status', 'aria-live': 'off' }), live = h('div', { class: 'live' }), dock = h('div', { class: 'dock-slot' });

@@ -34,7 +34,7 @@
         h('div', { class: 'pc', role: 'img', 'aria-label': t('hdr.profileAria', { n: pct }), id: 'pc' }, ring(pct), h('b', null, t('hdr.profile', { n: pct }))),
         sel,
         h('button', { class: 'ibtn', type: 'button', 'aria-pressed': dark, 'aria-label': dark ? t('hdr.toLight') : t('hdr.toDark'), title: dark ? t('hdr.toLight') : t('hdr.toDark'), on: { click: function () { A.set({ theme: dark ? 'light' : 'dark' }); applyTheme(); renderChrome(); rerender(true); } } }, U.icon(dark ? 'sun' : 'moon')),
-        h('button', { class: 'ibtn', type: 'button', 'aria-label': t('hdr.assist'), title: t('hdr.assist'), on: { click: openAssist } }, U.icon('help'))),
+        h('button', { class: 'ibtn assistbtn', type: 'button', 'aria-label': t('hdr.assist'), title: t('hdr.assist'), on: { click: openAssist } }, U.icon('help'))),
       h('div', { class: 'prog' }, h('div', { class: 'prog-top' }, h('b', { 'aria-live': 'polite' }, t('hdr.chapter', { n: n, total: A.config.total })), h('span', { class: 'hide-sm' }, t('s.' + n))), steps));
   }
   function footer() {
@@ -63,6 +63,7 @@
   // ---------- chapters ----------
   function mount(n, act, instant) {
     if (current) current.destroy();
+    root.setAttribute('data-ch', n);
     current = A.stage.mount(view, n, { act: act, instant: instant, onAct: refreshFooter, onReady: refreshFooter });
     if (current.act !== A.state.act) A.set({ act: current.act }, true);
     view.scrollTop = 0; var ch = view.querySelector('.ch'); if (ch) ch.scrollTop = 0;

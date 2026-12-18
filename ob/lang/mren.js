@@ -803,6 +803,28 @@
     'i.pharmacy.chatQ': 'माझं monthly औषध stock मध्ये आहे का?',
     'i.pharmacy.chatA': 'नमस्कार! संपर्क साधल्याबद्दल धन्यवाद. कृपया औषधाचं नाव पाठवा, आम्ही तुमच्यासाठी stock तपासतो. Medical advice साठी कृपया तुमच्या doctor शी बोला.',
     'i.pharmacy.agQ': 'तुम्ही माझी monthly औषधं ready ठेवू शकता का?',
-    'i.pharmacy.agA': 'हो, मी तुमची pickup request pharmacy team ला पाठवू शकतो. Medical advice साठी कृपया तुमच्या doctor किंवा pharmacist शी बोला.'
+    'i.pharmacy.agA': 'हो, मी तुमची pickup request pharmacy team ला पाठवू शकतो. Medical advice साठी कृपया तुमच्या doctor किंवा pharmacist शी बोला.',
+    // slide 1 film
+    "film.aria": "Animated गोष्ट: एक customer café मध्ये येते, पैसे देते, AIQR standee scan करते, rewards पाहते, offers साठी opt in करते आणि परत येते.",
+    "film.h1": "Warning:",
+    "film.h2": "तुमचे customers खरंच",
+    "film.h3": "*परत येऊ* शकतात.",
+    "film.skip": "Intro skip करा",
+    "film.scroll": "Story पुढे नेण्यासाठी scroll करा",
+    "film.cta": "चला, तुमचा business उभा करूया.",
+    "film.sample": "Sample bill",
+    "film.item": "Café latte",
+    "film.total": "एकूण",
+    "film.yourbill": "तुमचं bill",
+    "film.saved": "तुम्ही ₹{n} वाचवले",
+    "film.ill": "फक्त demo. खरी offer नाही.",
+    "film.stay": "Connected राहायचं?",
+    "film.optin": "{shop} च्या offers WhatsApp वर पाठवा",
+    "film.optnote": "तुमची choice. केव्हाही थांबवा.",
+    "film.connect": "Connect करा",
+    "film.connected": "Connected",
+    "film.offer": "Weekend treat: पुढच्या coffee वर 10% OFF. लवकरच भेटू!",
+    "film.next": "दुसऱ्या दिवशी",
+    "film.welcome": "Welcome back!"
   };
 })();

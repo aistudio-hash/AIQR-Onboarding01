@@ -802,6 +802,28 @@
     'i.pharmacy.chatQ': 'Kya meri monthly dawai stock mein hai?',
     'i.pharmacy.chatA': 'Namaste! Sampark karne ke liye dhanyavaad. Kripya dawai ka naam bhejiye, hum aapke liye stock check kar lenge. Medical advice ke liye kripya apne doctor se baat kijiye.',
     'i.pharmacy.agQ': 'Kya aap meri monthly dawaiyan ready rakh sakte hain?',
-    'i.pharmacy.agA': 'Ji haan, main aapki pickup request pharmacy team ko bhej dunga. Medical advice ke liye kripya apne doctor ya pharmacist se baat kijiye.'
+    'i.pharmacy.agA': 'Ji haan, main aapki pickup request pharmacy team ko bhej dunga. Medical advice ke liye kripya apne doctor ya pharmacist se baat kijiye.',
+    // slide 1 film
+    "film.aria": "Animated story: ek customer café aati hai, payment karti hai, AIQR standee scan karti hai, rewards dekhti hai, offers ke liye opt in karti hai aur wapas aati hai.",
+    "film.h1": "Warning:",
+    "film.h2": "Aapke customers sach mein",
+    "film.h3": "*wapas aa* sakte hain.",
+    "film.skip": "Intro skip karein",
+    "film.scroll": "Story aage badhane ke liye scroll karein",
+    "film.cta": "Chaliye, aapka business banate hain.",
+    "film.sample": "Sample bill",
+    "film.item": "Café latte",
+    "film.total": "Total",
+    "film.yourbill": "Aapka bill",
+    "film.saved": "Aapne ₹{n} bachaye",
+    "film.ill": "Sirf demo. Asli offer nahi.",
+    "film.stay": "Connected rehna chahenge?",
+    "film.optin": "{shop} ke offers WhatsApp par bhejiye",
+    "film.optnote": "Aapki marzi. Kabhi bhi band karein.",
+    "film.connect": "Connect karein",
+    "film.connected": "Connected",
+    "film.offer": "Weekend treat: agli coffee par 10% OFF. Phir milte hain!",
+    "film.next": "Agla din",
+    "film.welcome": "Welcome back!"
   };
 })();

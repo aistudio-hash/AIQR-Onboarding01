@@ -1,0 +1,79 @@
+{
+  "asset_type": "AI-generated photorealistic still keyframes, not video or 3D geometry",
+  "aspect_ratio": "approximately 16:9",
+  "scenes": [
+    {
+      "scene": "01-customer-enters",
+      "png": "originals/01-customer-enters.png",
+      "webp": "web/01-customer-enters.webp",
+      "width": 1672,
+      "height": 941,
+      "role": "Opening establishing shot; animated hook in left-side negative space."
+    },
+    {
+      "scene": "02-customer-pays",
+      "png": "originals/02-customer-pays.png",
+      "webp": "web/02-customer-pays.webp",
+      "width": 1672,
+      "height": 941,
+      "role": "Checkout; overlay example bill and approved AIQR standee art."
+    },
+    {
+      "scene": "03-qr-scan",
+      "png": "originals/03-qr-scan.png",
+      "webp": "web/03-qr-scan.webp",
+      "width": 1672,
+      "height": 941,
+      "role": "QR scan; use scan-line animation. Illustrated QR is not a verified functioning code."
+    },
+    {
+      "scene": "04-reward-phone",
+      "png": "originals/04-reward-phone.png",
+      "webp": "web/04-reward-phone.webp",
+      "width": 1672,
+      "height": 941,
+      "role": "Blank straight-on phone screen for live coupon, spin wheel, scratch card and sample bill.",
+      "approximate_screen_normalized": {
+        "x": 0.414,
+        "y": 0.064,
+        "width": 0.21,
+        "height": 0.802,
+        "note": "Approximate bounds; inspect and fit rounded corners after responsive cropping."
+      }
+    },
+    {
+      "scene": "05-customer-offer",
+      "png": "originals/05-customer-offer.png",
+      "webp": "web/05-customer-offer.webp",
+      "width": 1672,
+      "height": 941,
+      "role": "Customer at home; composite illustrative opted-in WhatsApp offer over blank angled phone.",
+      "approximate_screen_corners_normalized": [
+        [
+          0.65,
+          0.293
+        ],
+        [
+          0.731,
+          0.3
+        ],
+        [
+          0.715,
+          0.636
+        ],
+        [
+          0.628,
+          0.623
+        ]
+      ]
+    },
+    {
+      "scene": "06-customer-returns",
+      "png": "originals/06-customer-returns.png",
+      "webp": "web/06-customer-returns.webp",
+      "width": 1672,
+      "height": 941,
+      "role": "Returning customer; use left-side negative space for CTA."
+    }
+  ]
+}
