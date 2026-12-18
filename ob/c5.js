@@ -11,23 +11,50 @@
     return box;
   }
 
-  // the owner's website, drawn live from their answers
+  // Discovery search demo (original design, not a copy of any search engine). Types a category query, shows sample results, then the owner's own business.
+  // Results are illustrative: no rankings, ratings or index claims. Shown over the phone photograph on wide screens, as its own phone on narrow ones.
+  function searchDemo() {
+    var cat = A.state.cat || 'other', key = A.industries.apptKey(cat), set = A.photos.set(cat), s = A.state, v = A.vars(), name = (s.name || '').trim() || t('demo.yourShop'), timers = [];
+    var query = t('v2.c5.q.' + key), typed = h('span', { class: 'sq-t' }), bar = h('div', { class: 'sq-bar' }, U.icon('search'), typed, h('i', { class: 'sq-caret' }));
+    function th(entry, alt) { return h('span', { class: 'sq-th' }, A.photos.img(entry, alt || '')); }
+    function skel() { return h('span', { class: 'sq-sk' }, h('i'), h('i')); }
+    var store = A.assets.storefront(cat), own = h('div', { class: 'sq-c mine' }, h('span', { class: 'sq-th' }, h('img', { src: store.url, alt: '', decoding: 'async' })),
+      h('div', { class: 'sq-b' }, h('small', null, t('v2.c5.mine')), h('b', null, name), h('span', null, [v.industry, s.city].filter(Boolean).join(' · '))));
+    var cards = [h('div', { class: 'sq-c' }, th(set.hero), h('div', { class: 'sq-b' }, h('b', null, t('v2.c5.r1')), skel())),
+      h('div', { class: 'sq-c' }, th(set.items[1]), h('div', { class: 'sq-b' }, h('b', null, t('v2.c5.r2')), skel())), own];
+    var pg = h('div', { class: 'pg sdm', 'data-step': 0 }, h('div', { class: 'sq-h' }, h('span', { class: 'sq-mk', 'aria-hidden': 'true' }), h('b', null, t('v2.c5.sh')), h('em', null, t('demo.tag'))),
+      bar, h('div', { class: 'sq-res', 'aria-live': 'off' }, cards), h('p', { class: 'sq-n' }, t('v2.c5.sn')));
+    function later(f, ms) { timers.push(setTimeout(f, ms)); }
+    function done() { cards.forEach(function (c) { c.classList.add('in'); }); pg.dataset.step = 3; typed.textContent = query; }
+    function play() {
+      if (A.reduced()) return done();
+      pg.dataset.step = 1; var i = 0, per = Math.min(90, 1500 / query.length);
+      (function tick() { typed.textContent = query.slice(0, ++i); if (i < query.length) later(tick, per); else { pg.dataset.step = 2; cards.forEach(function (c, k) { later(function () { c.classList.add('in'); }, 650 + k * 420); }); later(function () { pg.dataset.step = 3; }, 650 + 3 * 420); } })();
+    }
+    return { pg: pg, play: play, done: done, destroy: function () { timers.forEach(clearTimeout); } };
+  }
+
+  // the owner's website, drawn live from their answers: a miniature responsive site in a browser frame
   function webDemo() {
-    var web = { name: h('b', { class: 'w-name' }), tag: h('p', { class: 'w-tag' }), svcs: h('div', { class: 'w-svcs' }), addr: h('small', { class: 'w-addr' }), bot: h('div', { class: 'w-bot' }, U.icon('chat'), h('span', null, t('web.agentBadge'))), url: h('span', { class: 'url' }) };
-    var browser = h('div', { class: 'browser' }, h('div', { class: 'bar' }, h('i'), h('i'), h('i'), web.url),
-      h('div', { class: 'w-hero' }, web.name, web.tag, h('div', { class: 'w-cta' }, h('span', { class: 'b1' }, t('web.enquiry')), h('span', { class: 'b2' }, t('web.call')), h('span', { class: 'b2' }, t('web.wa')))),
-      h('div', { class: 'w-sec' }, h('small', null, t('web.services')), web.svcs),
-      h('div', { class: 'w-sec loc' }, U.icon('pin'), h('div', null, h('small', null, t('web.find')), web.addr)), web.bot);
+    var w = { name: h('b', { class: 'w-name' }), brand: h('b', { class: 'w-brand' }), tag: h('p', { class: 'w-tag' }), svcs: h('div', { class: 'w-svcs' }), addr: h('span', { class: 'w-addr' }), foot: h('small'), url: h('span', { class: 'url' }), hero: h('div', { class: 'w-hero' }) };
+    w.bot = h('div', { class: 'w-bot' }, h('img', { src: A.tara.face, alt: '', width: 22, height: 22 }), h('span', null, t('v2.c5.askTara')));
+    var nav = h('div', { class: 'w-nav' }, w.brand, h('span', { class: 'w-menu' }, h('i', null, t('v2.c5.home')), h('i', null, t('v2.c5.services')), h('i', null, t('v2.c5.contact'))));
+    w.hero.append(h('div', { class: 'w-hero-in' }, w.name, w.tag, h('span', { class: 'w-btn' }, t('web.enquiry'))));
+    var browser = h('div', { class: 'browser site', title: t('web.demo') }, h('div', { class: 'bar' }, h('i'), h('i'), h('i'), w.url, h('em', null, t('demo.tag'))),
+      nav, w.hero,
+      h('div', { class: 'w-sec' }, h('small', null, t('v2.c5.services')), w.svcs),
+      h('div', { class: 'w-sec loc' }, U.icon('pin'), h('div', null, h('small', null, t('web.find')), w.addr), h('span', { class: 'w-btn sm' }, t('loc.directions'))),
+      h('div', { class: 'w-foot' }, w.foot), w.bot);
     function paint() {
-      var s = A.state, th = THEME[s.cat || 'other'] || THEME.other, name = s.name || t('demo.yourShop'), line = [s.addrLine, s.area, s.city].filter(Boolean).join(', ');
+      var s = A.state, th = THEME[s.cat || 'other'] || THEME.other, name = s.name || t('demo.yourShop'), line = [s.addrLine, s.area, s.city].filter(Boolean).join(', '), ph = A.photos.set(s.cat);
       browser.style.setProperty('--hero', th[0]); browser.style.setProperty('--acc', th[1]); browser.style.setProperty('--ink', th[2]);
-      browser.classList.toggle('photo', s.cat === 'jewellery');
-      web.name.textContent = name; web.tag.textContent = A.ti('tag'); web.url.textContent = 'www.' + U.slug(s.name) + '.com';
-      web.svcs.replaceChildren.apply(web.svcs, [1, 2, 3].map(function (i) { return h('div', { class: 'w-svc' }, U.tile(i + (s.cat ? s.cat.length : 0)), h('span', null, A.ti('svc' + i))); }));
-      web.addr.textContent = line || t('loc.addrEmpty'); web.bot.hidden = s.agent === 'no';
+      w.hero.style.background = A.photos.bg(ph.hero); w.hero.style.backgroundColor = th[0];
+      w.name.textContent = name; w.brand.textContent = name; w.tag.textContent = A.ti('tag'); w.url.textContent = 'www.' + U.slug(s.name) + '.com'; w.foot.textContent = '© ' + name;
+      w.svcs.replaceChildren.apply(w.svcs, [0, 1, 2].map(function (i) { return h('div', { class: 'w-svc' }, h('div', { class: 'ph' }, A.photos.img(ph.items[i], A.ti('svc' + (i + 1)))), h('b', null, A.ti('svc' + (i + 1))), h('span', null, t('v2.c5.askUs'))); }));
+      w.addr.textContent = line || t('loc.addrEmpty'); w.bot.hidden = s.agent === 'no';
     }
     paint();
-    return { el: h('div', { class: 'web-demo' }, U.demoTag('web.demo'), browser, h('p', { class: 'cap' }, t('web.expl'))), paint: paint };
+    return { el: h('div', { class: 'web-demo' }, browser, h('p', { class: 'cap' }, t('web.expl')), h('button', { class: 'chrome-link', type: 'button', on: { click: openEdu } }, t('edu.open'))), paint: paint };
   }
 
   // "SEO, AEO, GEO? What's the difference?": three personalised tabs in a drawer
@@ -68,7 +95,8 @@
   // AI Sales Agent chat (simulated: canned answers built from the owner's own answers)
   function agentDemo() {
     var timers = [], log = h('div', { class: 'chat agent-log', 'aria-live': 'polite' }), inp = h('input', { class: 'a-in', type: 'text', placeholder: t('ag.type'), 'aria-label': t('ag.type'), maxlength: 120 });
-    var chips = h('div', { class: 'achips' }), aTitle = h('b'), aStatus = h('small', null, t('ag.online'));
+    var chips = h('div', { class: 'achips' }), aTitle = h('b'), aStatus = h('small', null, t('ag.online')), TIME = '11:42 PM';
+    var mascot = h('div', { class: 'ag-tara' }); function pose(p) { mascot.replaceChildren(A.tara.el(p, 150)); } pose('idle');
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function reply(kind) {
       var s = A.state, v = A.vars(), addr = [s.addrLine, s.area, s.city].filter(Boolean).join(', ') || t('loc.addrEmpty').toLowerCase();
@@ -85,8 +113,8 @@
     function ask(q, kind) {
       q = (q || '').trim(); if (!q) return;
       var k = kind || classify(q) || (A.ti('agQ').toLowerCase().split(/\s+/).some(function (w) { return w.length > 3 && q.toLowerCase().indexOf(w) !== -1; }) ? 'prod' : 'x');
-      log.appendChild(U.bubble(q, 'out')); var ty = U.typing(); log.appendChild(ty); log.scrollTop = log.scrollHeight;
-      later(function () { ty.replaceWith(U.bubble(reply(k), 'in', k === 'human' ? '→ ' + t('as.rep.name').split(' ')[0] : null)); log.scrollTop = log.scrollHeight; }, A.reduced() ? 0 : 800);
+      log.appendChild(U.bubble(q, 'out', TIME)); var ty = U.typing(); log.appendChild(ty); log.scrollTop = log.scrollHeight; pose('talk');
+      later(function () { ty.replaceWith(U.bubble(reply(k), 'in', k === 'human' ? '→ ' + t('as.rep.name').split(' ')[0] : null)); log.scrollTop = log.scrollHeight; later(function () { pose('idle'); }, A.reduced() ? 0 : 1600); }, A.reduced() ? 0 : 1100);
       inp.value = '';
     }
     function paint() {
@@ -95,19 +123,33 @@
     }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(inp.value); });
     paint(); log.appendChild(U.bubble(t('web.agentHi'), 'in'));
-    var phone = U.phone(h('div', { class: 'pg wa' }, h('div', { class: 'wa-h' }, h('span', { class: 'av' }, 'AI'), h('div', null, aTitle, aStatus)), log, chips,
+    var phone = U.phone(h('div', { class: 'pg wa' }, h('div', { class: 'wa-h' }, h('img', { class: 'av', src: A.tara.face, alt: '', width: 28, height: 28 }), h('div', null, aTitle, aStatus)),
+      h('div', { class: 'closed' }, U.icon('moon'), h('span', null, t('ag.closed') + ' · ' + TIME)), log,
       h('div', { class: 'a-send' }, inp, h('button', { class: 'ibtn sm', type: 'button', 'aria-label': t('ag.send'), on: { click: function () { ask(inp.value); } } }, U.icon('send')))), 'sm');
-    return { el: h('div', { class: 'agent-demo' }, h('span', { class: 'badge' }, t('ag.closed') + ' · ' + t('ag.stillOn')), phone, h('p', { class: 'cap' }, t('ag.demo'))), paint: paint, destroy: function () { timers.forEach(clearTimeout); } };
+    // the customer's question arrives after closing time; the assistant answers on its own (simulated)
+    later(function () { ask(A.ti('agQ'), 'prod'); }, A.reduced() ? 0 : 900);
+    var tryBox = h('div', { class: 'ag-try' }, h('small', null, t('v2.c5.tryAsking')), chips);
+    return { el: h('div', { class: 'agent-demo' }, h('div', { class: 'ag-chips' }, h('span', { class: 'st off' }, U.icon('moon'), t('ag.closed') + ' · ' + TIME), h('span', { class: 'st on' }, U.icon('check'), t('ag.stillOn'))),
+      h('div', { class: 'ag-stage' }, mascot, phone), tryBox, h('p', { class: 'cap' }, t('ag.demo'))), paint: paint, destroy: function () { timers.forEach(clearTimeout); } };
   }
 
   A.chapters[5] = function () {
     return { acts: [
       function (ctx, tl) {
-        var demo;
-        tl.scene('online-discovery').line('b5.1').line('b5.2').line('b5.3').line('b5.4', 'punch').line('b5.5', 'solve')
+        var demo, sd, sw;
+        tl.scene('online-discovery')
           .run(function () {
+            sd = searchDemo(); ctx.onDestroy(sd.destroy);
+            var host = ctx.art.overlay.mount();
+            if (host) host.appendChild(U.phone(sd.pg, 'bare'));
+            else { sw = h('div', { class: 'reveal sq-wrap' }, U.demoTag(), U.phone(sd.pg, 'sm')); ctx.live.appendChild(sw); ctx.reveal(sw); }
+            ctx.instant ? sd.done() : sd.play();
+          }, 400)
+          .line('b5.1').line('b5.2').line('b5.3').line('b5.4', 'punch').line('b5.5', 'solve')
+          .run(function () {
+            ctx.art.overlay.hide(); if (sw) sw.remove();
             demo = webDemo(); ctx.onDestroy(A.on(function () { demo.paint(); }));
-            var w = h('div', { class: 'reveal' }, demo.el, h('button', { class: 'chrome-link', type: 'button', on: { click: openEdu } }, t('edu.open')));
+            var w = h('div', { class: 'reveal' }, demo.el);
             ctx.live.appendChild(w); ctx.reveal(w);
           }, 500)
           .run(function () {

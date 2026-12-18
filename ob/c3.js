@@ -1,27 +1,49 @@
 // Chapter 3: Location. "Near the main road. Opposite that building." Then the maps page for the owner's own shop.
 (function () {
   var A = window.AIQR, h = A.h, t = A.t, U = A.ui, R = A.rules;
-  var ROUTE = 'M26 108 L26 78 L92 78 L92 48 L152 48 L152 30';
+  // One composition for the whole chapter: the owner's shopfront next to a maps phone. The story only changes the route's state
+  // (lost -> wrong way -> clear), so the right side never changes layout when the address form arrives.
+  var ROUTE = 'M36 210 H164 V30', HX = [36, 100, 164], HY = [30, 90, 150, 210], uid = 0;
+  var PIECES = [ // st = story state it belongs to. lost: unclear dashed route that stops short; bad: wrong turn; ok: the clear route
+    { st: 1, d: 'M36 210 V126', c: 'lost', mk: [36, 108, '?'] },
+    { st: 2, d: 'M36 210 H100 V136', c: 'lost', mk: [100, 120, '?'], hl: [107, 97, 50, 46] },
+    { st: 3, d: 'M36 210 H100 V30 H128', c: 'bad', mk: [138, 30, 'x'], out: 1500 },
+    { st: 3, d: 'M36 210 H164 V90', c: 'lost', mk: [164, 74, '?'], delay: 1600 },
+    { st: 4, d: 'M36 210 V90 H100 V150 H164 V90 H100 V30 H36 V90', c: 'bad', mk: [36, 72, '?'] },
+    { st: 5, d: ROUTE, c: 'ok' }
+  ];
+  function mapMarkup() {
+    var u = ++uid, cells = '', defs = '', paths = '', marks = '', x0 = [0, 36, 100, 164, 200], y0 = [0, 30, 90, 150, 210, 230];
+    for (var i = 0; i < 4; i++) for (var j = 0; j < 5; j++) {
+      var x = x0[i] + (i ? 7 : 0), y = y0[j] + (j ? 7 : 0), w = x0[i + 1] - (i < 3 ? 7 : 0) - x, ht = y0[j + 1] - (j < 4 ? 7 : 0) - y;
+      cells += '<rect class="' + (i === 1 && j === 1 ? 'park' : i === 3 && j === 2 ? 'water' : 'blk') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + ht + '" rx="4"/>';
+    }
+    PIECES.forEach(function (p, k) {
+      var id = 'lm' + u + '_' + k, solid = p.c === 'ok';
+      if (solid) paths += '<path class="rt ok" data-p="' + k + '" d="' + p.d + '" pathLength="1"/>';
+      else {
+        defs += '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="230"><path class="mk-p" data-m="' + k + '" d="' + p.d + '" pathLength="1"/></mask>';
+        paths += '<path class="rt ' + p.c + '" data-p="' + k + '" d="' + p.d + '" mask="url(#' + id + ')"/>';
+      }
+      if (p.hl) paths += '<rect class="hl" data-h="' + k + '" x="' + p.hl[0] + '" y="' + p.hl[1] + '" width="' + p.hl[2] + '" height="' + p.hl[3] + '" rx="5"/>';
+      if (p.mk) marks += '<g class="qm ' + (p.mk[2] === 'x' ? 'bad' : '') + '" data-q="' + k + '" transform="translate(' + p.mk[0] + ' ' + p.mk[1] + ')"><circle r="7"/><path d="' + (p.mk[2] === 'x' ? 'M-2.6 -2.6 L2.6 2.6 M2.6 -2.6 L-2.6 2.6' : 'M-2.4 -1.6 A2.4 2.4 0 1 1 0.6 0.6 Q0 1.2 0 2.2 M0 4 v.2') + '"/></g>';
+    });
+    var roads = HY.map(function (y) { return '<path d="M0 ' + y + 'H200"/>'; }).concat(HX.map(function (x) { return '<path d="M' + x + ' 0V230"/>'; })).join('');
+    return '<svg viewBox="0 0 200 230" class="map" aria-hidden="true"><defs>' + defs + '</defs><rect class="land" width="200" height="230"/>' + cells +
+      '<g class="roads">' + roads + '</g>' + paths + marks +
+      '<g class="dest" transform="translate(164 30)"><path d="M0 0c-10-11-10-24 0-24s10 13 0 24z"/><circle cx="0" cy="-13" r="3.6"/></g>' +
+      '<g class="you" transform="translate(36 210)"><circle class="ring" r="11"/><circle class="dot" r="5.5"/></g></svg>';
+  }
 
   A.locDemo = function () {
-    var alive = true, raf = 0, timers = [];
-    var mapSvg = A.svg('<svg viewBox="0 0 200 130" class="map" aria-hidden="true">' +
-      '<rect width="200" height="130" fill="#E8EFE4"/><rect x="118" y="70" width="70" height="46" rx="6" fill="#D5E6EE"/>' +
-      '<g fill="#F7F3EA"><rect x="6" y="8" width="52" height="30" rx="4"/><rect x="104" y="8" width="40" height="22" rx="4"/><rect x="164" y="8" width="30" height="48" rx="4"/><rect x="38" y="88" width="42" height="34" rx="4"/><rect x="100" y="56" width="50" height="8" rx="3"/></g>' +
-      '<g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M0 78H200"/><path d="M92 0V130"/><path d="M26 130V60"/><path d="M152 20V130"/></g>' +
-      '<path class="route" d="' + ROUTE + '" fill="none" stroke="#A77B3D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>' +
-      '<g transform="translate(152 30)"><path d="M0 0c-9-10-9-22 0-22s9 12 0 22z" fill="#BA5947"/><circle cx="0" cy="-12" r="3.5" fill="#fff"/></g>' +
-      '<g class="you"><circle r="9" fill="#A77B3D" opacity=".2"/><circle r="5" fill="#392A21" stroke="#fff" stroke-width="2"/></g></svg>');
-    var route = mapSvg.querySelector('.route'), you = mapSvg.querySelector('.you');
+    var alive = true, raf = 0, timers = [], cur = 0;
+    var mapSvg = A.svg(mapMarkup()), you = mapSvg.querySelector('.you'), route = mapSvg.querySelector('[data-p="' + (PIECES.length - 1) + '"]');
     function placeYou(p) { var pt = route.getPointAtLength(route.getTotalLength() * p); you.setAttribute('transform', 'translate(' + pt.x + ' ' + pt.y + ')'); }
-    placeYou(0); route.style.strokeDashoffset = 1; route.style.opacity = 0;
     var addrEl = h('p', { class: 'ph-addr' }), nameEl = h('b', { class: 'ph-name' }), catEl = h('small', { class: 'ph-cat' });
-    var dirBtn = h('button', { class: 'pbtn', type: 'button', on: { click: go } }, U.icon('pin'), t('loc.directions'));
-    var sf = A.storefront(), arrived = h('p', { class: 'arrive-note', role: 'status' });
-    var phone = U.phone(h('div', { class: 'pg lp' }, h('div', { class: 'pg-h' }, nameEl, catEl), mapSvg, addrEl, dirBtn, h('small', { class: 'pnote' }, t('loc.note'))), 'sm');
-    // one composition: faint map tile, the phone, a dashed route leading across to the owner's own shopfront
-    var routeSvg = A.svg('<svg class="loc-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 84 C 40 98, 48 66, 62 86"/></svg>');
-    var el = h('div', { class: 'loc-stage' }, routeSvg, phone, h('div', { class: 'loc-sf' }, sf, arrived));
+    var dirBtn = h('button', { class: 'pbtn', type: 'button', on: { click: function () { go(); } } }, U.icon('pin'), t('loc.directions'));
+    var sf = A.storefront(), status = h('p', { class: 'loc-status', role: 'status' });
+    var phone = U.phone(h('div', { class: 'pg lp' }, h('div', { class: 'pg-h' }, nameEl, catEl), mapSvg, addrEl, dirBtn, h('small', { class: 'pnote' }, t('loc.note'))));
+    var el = h('div', { class: 'loc-stage', 'data-s': '1' }, phone, h('div', { class: 'loc-sf' }, sf, status));
 
     function paint() {
       var s = A.state, line = [s.addrLine, s.area, [s.city, s.pin].filter(Boolean).join(' '), s.stateName].filter(function (x) { return x && x.trim(); }).join(', ');
@@ -32,13 +54,36 @@
       cancelAnimationFrame(raf); if (A.reduced()) { placeYou(to); if (done) done(); return; }
       var t0 = performance.now(); (function f(n) { var p = Math.min(1, (n - t0) / ms), e = 1 - Math.pow(1 - p, 2); placeYou(from + (to - from) * e); if (p < 1 && alive) raf = requestAnimationFrame(f); else if (done && alive) done(); })(t0);
     }
-    function go() { // press "Get Directions": the route draws, the customer walks, and arrives at the storefront
-      timers.forEach(clearTimeout); timers = []; arrived.textContent = ''; el.classList.remove('arrived', 'routed'); placeYou(0);
-      el.classList.add('routed'); dirBtn.classList.add('press'); route.style.transition = A.reduced() ? 'none' : 'stroke-dashoffset 1.2s ease, opacity .3s'; route.style.opacity = 1; route.style.strokeDashoffset = 0;
-      timers.push(setTimeout(function () { dirBtn.classList.remove('press'); anim(0, 1, 1800, function () { el.classList.add('arrived'); arrived.textContent = t('loc.step.4', { shop: A.state.name || t('demo.yourShop') }); }); }, A.reduced() ? 0 : 500));
+    function draw(k, ms, delay, inst) { // the piece's route draws itself from the customer's position
+      var p = mapSvg.querySelector('[data-p="' + k + '"]'), m = mapSvg.querySelector('[data-m="' + k + '"]') || p, q = mapSvg.querySelector('[data-q="' + k + '"]'), hl = mapSvg.querySelector('[data-h="' + k + '"]');
+      [p, q, hl].forEach(function (n) { if (n) { n.style.transition = 'none'; n.style.opacity = 0; } }); m.style.transition = 'none'; m.style.strokeDashoffset = inst ? 0 : 1; void mapSvg.getBoundingClientRect();
+      if (!inst) { m.style.transition = 'stroke-dashoffset ' + ms + 'ms ease-in-out ' + delay + 'ms'; m.style.strokeDashoffset = 0; }
+      [p, hl].forEach(function (n) { if (n) { n.style.transition = inst ? 'none' : 'opacity .3s ' + delay + 'ms'; n.style.opacity = 1; } });
+      if (q) { q.style.transition = inst ? 'none' : 'opacity .35s ' + (delay + ms) + 'ms'; q.style.opacity = 1; }
+      return p;
     }
+    function hide(k, inst) {
+      ['p', 'q', 'h'].forEach(function (a) { var n = mapSvg.querySelector('[data-' + a + '="' + k + '"]'); if (n) { n.style.transition = inst ? 'none' : 'opacity .3s'; n.style.opacity = 0; } });
+    }
+    function set(n, inst) { // n = 1..5, the story's state of the route
+      timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); inst = !!inst || A.reduced(); cur = n;
+      el.dataset.s = n; el.classList.toggle('found', n === 5); el.classList.remove('arrived'); dirBtn.classList.remove('press');
+      status.textContent = t('v2.c3.s' + n); status.classList.toggle('ok', n === 5);
+      PIECES.forEach(function (p, k) { if (p.st !== n) hide(k, inst); });
+      PIECES.forEach(function (p, k) {
+        if (p.st !== n) return;
+        draw(k, p.c === 'ok' ? 1200 : 900, p.delay || 0, inst);
+        if (p.out) timers.push(setTimeout(function () { hide(k); }, p.out));
+      });
+      if (n < 5) { you.classList.add('seek'); you.setAttribute('transform', 'translate(36 210)'); return; }
+      you.classList.remove('seek'); placeYou(0);
+      var arrive = function () { el.classList.add('arrived'); status.textContent = t('loc.step.4', { shop: A.state.name || t('demo.yourShop') }); };
+      if (inst) { placeYou(1); arrive(); return; }
+      timers.push(setTimeout(function () { anim(0, 1, 1800, arrive); }, 1300));
+    }
+    function go() { dirBtn.classList.add('press'); set(5); } // "Get Directions": the route draws again, the customer reaches the shop
     paint();
-    return { el: el, paint: paint, go: go, destroy: function () { alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); } };
+    return { el: el, paint: paint, go: go, set: set, state: function () { return cur; }, destroy: function () { alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); } };
   };
 
   // Address fields arrive in three steps so the question never looks like a long form: street, then the rest of the address, then the optional map link.
@@ -64,13 +109,13 @@
   A.chapters[3] = function () {
     return { acts: [function (ctx, tl) {
       var demo, off;
-      tl.line('b3.1').line('b3.2').line('b3.3')
-        .line('b3.4', 'punch').line('b3.5', 'solve')
-        .run(function () {
+      function step(n) { return function () { if (demo) demo.set(n, tl.isInstant()); }; }
+      tl.run(function () { // the picture is on stage from the first beat: a customer who cannot find the shop
           demo = A.locDemo(); off = A.on(function () { demo.paint(); }); ctx.onDestroy(function () { off(); demo.destroy(); });
-          var wrap = h('div', { class: 'reveal fill' }, demo.el); ctx.live.appendChild(wrap); ctx.reveal(wrap);
-          if (!tl.isInstant()) setTimeout(function () { if (demo) demo.go(); }, 900); else demo.go();
-        }, 500)
+          var wrap = h('div', { class: 'reveal fill' }, demo.el); ctx.live.appendChild(wrap); void wrap.offsetWidth; if (tl.isInstant()) wrap.classList.add('instant'); wrap.classList.add('in');
+        }, 0)
+        .run(step(1), 0).line('b3.1').run(step(2), 0).line('b3.2').run(step(3), 0).line('b3.3')
+        .run(step(4), 0).line('b3.4', 'punch').run(step(5), 0).line('b3.5', 'solve')
         .run(function () {
           var f = addressForm(ctx), q = ctx.ask('q.c3', f.el, { plain: true });
           if (tl.isInstant()) { f.el.querySelectorAll('.reveal-fld').forEach(function (g) { g.classList.add('instant'); }); }

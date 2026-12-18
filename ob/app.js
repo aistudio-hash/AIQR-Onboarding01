@@ -6,7 +6,7 @@
 
   // ---------- theme and language ----------
   function systemTheme() { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
-  function applyTheme() { doc.setAttribute('data-theme', A.state.theme || systemTheme()); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = (A.state.theme || systemTheme()) === 'dark' ? '#15110E' : '#FAF5ED'; }
+  function applyTheme() { doc.setAttribute('data-theme', A.state.theme || systemTheme()); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = (A.state.theme || systemTheme()) === 'dark' ? '#191410' : '#F2E7D9'; }
   function applyLang() { var l = A.LANGS.filter(function (x) { return x[0] === A.state.lang; })[0] || A.LANGS[0]; doc.lang = l[2]; doc.setAttribute('data-lang', l[0]); }
 
   // ---------- header ----------
@@ -45,7 +45,7 @@
       backShown ? h('button', { class: 'btn ghost', type: 'button', on: { click: function () { A.back(); } } }, U.icon('back'), h('span', { class: 'lbl' }, t('nav.back'))) : h('span'),
       h('div', { class: 'mid' },
         playing ? h('button', { class: 'btn text', type: 'button', id: 'skipbtn', on: { click: function () { if (current) current.skip(); } } }, U.icon('fwd'), h('span', { class: 'lbl' }, t('nav.skipAnim'))) : null,
-        h('button', { class: 'btn text', type: 'button', on: { click: openSave } }, U.icon('save'), h('span', { class: 'lbl' }, t('nav.save')))),
+        h('button', { class: 'btn text savebtn', type: 'button', on: { click: openSave } }, U.icon('bookmark'), h('span', { class: 'lbl' }, t('nav.save')))),
       last && c && c.act >= c.acts - 1 ? h('span') : h('button', { class: 'btn pri', type: 'button', id: 'next', on: { click: function () { A.next(); } } }, t(cta), U.icon('fwd')));
   }
   function renderChrome() {
@@ -68,7 +68,7 @@
     if (current.act !== A.state.act) A.set({ act: current.act }, true);
     view.scrollTop = 0; var ch = view.querySelector('.ch'); if (ch) ch.scrollTop = 0;
     // warm only the next chapter's first scene, nothing else
-    var nx = A.nextScene && A.nextScene(n + 1); if (nx) A.assets.preload([A.assets.scene(nx).url]);
+    var nx = A.nextScene && A.nextScene(n + 1); if (nx) { var su = A.assets.scene(nx); if (su.kind === 'photo') A.assets.preload([su.url]); }
     refreshFooter();
   }
   function rerender(instant) { if (current) { current.rerender(instant); refreshFooter(); } }

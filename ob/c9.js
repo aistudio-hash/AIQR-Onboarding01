@@ -28,6 +28,52 @@
       .then(function () { setStatus('sent'); }, function () { try { L.queueLead(localStorage, rec); } catch (e) {} setStatus('fail'); });
   }
 
+  // ---------- completion modal: honest about what actually happened (sending, request sent, saved on this device only, failed) ----------
+  // The request itself still goes through activate() unchanged. With a no-cors POST the page cannot read the reply, so "sent" means the request left this
+  // device; it never says "active", never shows a request ID and never claims payment or an order.
+  function txtSummary(planId, state) {
+    var s = A.state, plan = P.byId(planId), cat = s.cat === 'other' && s.catOther ? s.catOther : t('i.' + (s.cat || 'other') + '.name');
+    return [t('v3.m.fTitle'), '', t('v3.m.fBiz') + ': ' + (s.name || ''), t('v3.m.fCat') + ': ' + cat, t('v3.m.fCity') + ': ' + (s.city || ''),
+      t('v3.m.fPlan') + ': ' + t('plan.' + planId + '.name') + ' · ' + A.inr(plan.price) + t('plan.perYear'), t('v3.m.fStatus') + ': ' + t('v3.m.pending'), '', t('v3.m.fNote'), new Date().toISOString().slice(0, 10)].join('\n');
+  }
+  function completionModal(planId, o) {
+    var s = A.state, plan = P.byId(planId), d = h('dialog', { class: 'tm', 'aria-labelledby': 'tmT', 'aria-describedby': 'tmS' });
+    var title = h('h2', { id: 'tmT', tabindex: '-1' }), sub = h('p', { id: 'tmS' }), acts = h('div', { class: 'tm-a' }), fx = h('div', { class: 'tm-fx', 'aria-hidden': 'true' });
+    var mark = h('span', { class: 'tm-mark', 'aria-hidden': 'true' }, h('img', { src: A.assets.mark, alt: '', width: 40, height: 40 }), h('i', { class: 'tm-spin' }));
+    function close() { if (d.open) d.close(); }
+    function btn(cls, key, fn, icon) { return h('button', { class: 'btn ' + cls, type: 'button', on: { click: fn } }, icon ? U.icon(icon) : null, t(key)); }
+    function confetti() {
+      if (A.reduced()) return; fx.replaceChildren();
+      var cols = ['#D9B77C', '#B58B50', '#F0DCB4', '#C9A063'];
+      for (var i = 0; i < 26; i++) fx.appendChild(h('i', { style: { '--x': (Math.random() * 2 - 1) * 46 + 'cqw', '--y': -(30 + Math.random() * 42) + 'cqh', '--r': Math.round(Math.random() * 540 - 270) + 'deg', '--d': (Math.random() * .25).toFixed(2) + 's', background: cols[i % 4], width: (4 + Math.random() * 4) + 'px', height: (7 + Math.random() * 6) + 'px' } }));
+      setTimeout(function () { fx.replaceChildren(); }, 2600);
+    }
+    var cur = '';
+    function set(st) {
+      cur = st; d.dataset.state = st === 'sending' ? 'sending' : st === 'fail' ? 'fail' : 'ok'; d.setAttribute('aria-busy', st === 'sending' ? 'true' : 'false');
+      var key = st === 'sending' ? ['prep', 'prepS'] : st === 'sent' ? ['sentT', 'sentS'] : st === 'fail' ? ['failT', 'failS'] : ['readyT', 'readyS'];
+      title.textContent = t('v3.m.' + key[0]); sub.textContent = t('v3.m.' + key[1]);
+      acts.replaceChildren();
+      if (st === 'sent' || st === 'queued') {
+        acts.append(btn('pri', 'v3.m.view', function () { close(); var el = o.summaryEl(); if (el) el.scrollIntoView({ block: 'start', behavior: A.reduced() ? 'auto' : 'smooth' }); }, 'check'),
+          btn('', 'v3.m.dl', function () { var u = URL.createObjectURL(new Blob([txtSummary(planId, st)], { type: 'text/plain;charset=utf-8' })), a = h('a', { href: u, download: 'aiqr-summary.txt' }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); }, 'save'),
+          btn('text', 'v3.m.contact', function () { close(); if (A.openAssist) A.openAssist(); }, 'help'));
+        confetti();
+      } else if (st === 'fail') {
+        acts.append(btn('pri', 'v3.m.retry', function () { o.retry(); }, 'redo'), btn('text', 'v3.m.contact', function () { close(); if (A.openAssist) A.openAssist(); }, 'help'), btn('text', 'v3.m.close', close));
+      }
+      if (st !== 'sending') requestAnimationFrame(function () { var f = acts.querySelector('button'); if (f) f.focus(); });
+      else title.focus();
+    }
+    d.append(h('button', { class: 'ibtn tm-x', type: 'button', 'aria-label': t('v3.m.close'), on: { click: close } }, U.icon('close')), fx,
+      h('div', { class: 'tm-c' }, mark, h('div', { class: 'tm-sf' }, A.storefront()), h('b', { class: 'tm-n' }, s.name || t('demo.yourShop')),
+        h('span', { class: 'tm-p' }, t('v3.m.plan') + ': ' + t('plan.' + planId + '.name') + ' · ' + A.inr(plan.price) + t('plan.perYear')), title, sub, acts));
+    d.addEventListener('click', function (e) { if (e.target === d) close(); });
+    d.addEventListener('close', function () { d.remove(); if (o.onClose) o.onClose(); });
+    document.body.appendChild(d); d.showModal(); set(o.state || 'sending');
+    return { set: set, close: close, el: d };
+  }
+
   function plansPanel() {
     var root = h('div', { class: 'wrapw' }), statusEl = h('p', { class: 'note', role: 'status', hidden: true });
     function reqs() { return C.requirements(A.state); }
@@ -119,14 +165,21 @@
         h('button', { class: 'btn pri lg', type: 'button', on: { click: function () { start(sel); } } }, t('plan.cta')));
     }
 
+    var sending = false;
     function start(planId) {
       A.set({ plan: planId, croco: planId === 'enterprise' ? A.state.croco : false });
       var errs = R.errors(A.state, 9);
       if (errs.confirmed) { render(); U.showErrors(root, errs, true); U.toast(t('toast.fix')); return; }
+      if (sending) return; // one request at a time: a second click while one is in flight does nothing
+      sending = true;
+      var t0 = Date.now(), m = completionModal(planId, { summaryEl: function () { return root.querySelector('.summary'); }, retry: function () { m.close(); start(planId); },
+        onClose: function () { var b = root.querySelector('.summary .btn.pri.lg'); if (b && b.isConnected) b.focus(); } });
       activate(planId, function (st) {
         statusEl.hidden = false; statusEl.className = 'note ' + (st === 'fail' ? 'warn' : '');
         statusEl.textContent = st === 'sending' ? t('act.sending') : st === 'sent' ? t('act.sent') : st === 'fail' ? t('act.fail') : t('act.queued');
-        statusEl.scrollIntoView({ block: 'center', behavior: A.reduced() ? 'auto' : 'smooth' });
+        if (st === 'sending') return;
+        // keep "Preparing your setup" on screen long enough to read, then show the real outcome
+        setTimeout(function () { sending = false; if (m.el.isConnected) m.set(st); }, A.reduced() ? 0 : Math.max(0, 900 - (Date.now() - t0)));
       });
     }
     render();

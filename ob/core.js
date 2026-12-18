@@ -36,15 +36,17 @@
     return vars ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? vars[k] : m; }) : s;
   };
   // fills {shop} {city} {svc1..3} {b1..3} {area} {tag} {industry} from the current answers
+  // booking / enquiry labels come from the central appointment key (ob/industries.js), never from a hard-coded salon
+  function apptKey() { var I = A.industries; return I && I.apptKey ? I.apptKey(A.state.cat) : 'neutral-business'; }
   A.vars = function vars(extra) {
     var s = A.state, id = s.cat || 'other', t = A.t, v = {
       shop: s.name || t('demo.yourShop'), city: s.city || t('demo.yourCity'), area: s.area || t('demo.yourArea'),
       industry: s.cat === 'other' && s.catOther ? s.catOther : t('i.' + id + '.name'), tag: t('i.' + id + '.tag')
     };
-    [1, 2, 3].forEach(function (n) { v['svc' + n] = t('i.' + id + '.svc' + n); v['b' + n] = t('i.' + id + '.b' + n); });
+    [1, 2, 3].forEach(function (n) { v['svc' + n] = t('i.' + id + '.svc' + n); v['b' + n] = t('v3.ap.' + apptKey() + '.' + n); });
     return Object.assign(v, extra || {});
   };
-  A.ti = function (key, extra) { return A.t('i.' + (A.state.cat || 'other') + '.' + key, A.vars(extra)); };
+  A.ti = function (key, extra) { if (/^b[123]$/.test(key)) return A.t('v3.ap.' + apptKey() + '.' + key.slice(1)); return A.t('i.' + (A.state.cat || 'other') + '.' + key, A.vars(extra)); };
   A.inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
 
   // ---------- state ----------

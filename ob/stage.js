@@ -40,32 +40,70 @@
     box.update = update; update(); return box;
   };
 
-  // closed-shop style scenes carry a blank sign plate inside the 16:9 art
+  // story scenes: a photograph, or the owner's own storefront at night (drawn live, so the signboard is their business name)
   function sceneFrame(sc) {
-    var img = h('img', { alt: '', decoding: 'async', draggable: 'false', src: sc.url });
-    var f = h('div', { class: 'frame', style: { '--fx': sc.fx + '%', '--fy': sc.fy + '%', '--shift': sc.shift } }, img);
-    if (sc.sign) {
-      var txt = h('span', { class: 'sf-name' }), g = h('div', { class: 'sf-sign scene-sign' }, txt), name = (A.state.name || '').trim();
-      g.style.cssText = 'left:' + sc.sign.x / sc.w * 100 + '%;top:' + sc.sign.y / sc.h * 100 + '%;width:' + sc.sign.w / sc.w * 100 + '%;height:' + sc.sign.h / sc.h * 100 + '%';
-      txt.textContent = name || t('demo.yourShop'); g.classList.toggle('ghost', !name); g.dataset.kind = 'svg';
-      f.appendChild(g); f.refit = A.fitSign(g, txt);
-    }
+    var f = h('div', { class: 'frame' + (sc.night ? ' night' : '') + (sc.appt ? ' appt' : ''), style: { '--fx': sc.fx + '%', '--fy': sc.fy + '%' } });
+    if (sc.kind === 'shopfront') {
+      f.classList.add('shopscene'); if (!sc.open) f.classList.add('dusk'); var sf = A.storefront();
+      f.appendChild(h('div', { class: 'ss-sky' })); f.appendChild(h('div', { class: 'ss-shop' }, sf));
+      if (!sc.open) f.appendChild(h('div', { class: 'ss-closed' }, t('ag.closed')));
+      f.shop = sf;
+    } else if (sc.kind === 'phone') {
+      // a 16:9 cover box: the photograph and the live screen overlay share its coordinates, so they never drift apart
+      var p = sc.ph; A.assets.preload(sc.urls);
+      f.classList.add('phonescene'); f.ph = p;
+      f.pbox = h('div', { class: 'pbox', style: { '--cx': p.cx + '%', '--cy': p.cy + '%', '--ix': p.ix + '%', '--iy': p.iy + '%', '--zoom': p.zoom } }, h('img', { alt: '', decoding: 'async', draggable: 'false', src: sc.url }));
+      f.appendChild(f.pbox);
+    } else f.appendChild(h('img', { alt: '', decoding: 'async', draggable: 'false', src: sc.url }));
     return f;
   }
 
-  function Art(root) {
-    var cur = null, key = '';
+  var WIDE = '(min-width: 900px)';
+  // The live phone screen over a phone photograph. Only on wide screens; narrow screens keep the photograph as a banner and show the
+  // full demo phone below it. The host is a child of the chapter root (above the art, below nothing) and follows the photo's own box.
+  function Overlay(art, chRoot) {
+    var host = null, cap = null, ro = null, on = null;
+    function place() {
+      var f = art.frame(); if (!host || !f || !f.pbox) return;
+      var b = f.pbox.getBoundingClientRect(), r = chRoot.getBoundingClientRect(), p = f.ph, s = p.scr;
+      if (!b.width) return;
+      var w = s[2] / 100 * b.width, x = b.left - r.left + s[0] / 100 * b.width, y = b.top - r.top + s[1] / 100 * b.height;
+      cap.style.cssText = 'left:' + (x + w / 2) + 'px;top:' + (y + s[3] / 100 * b.height + 10) + 'px';
+      host.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + (s[3] / 100 * b.height) + 'px;--pw:' + w + 'px;border-radius:' + (p.rad / 100 * w) + 'px;transform:rotate(' + p.rot + 'deg)';
+    }
     return {
+      mount: function (narrowToo) {
+        var f = art.frame(); if (!f || !f.ph || (!narrowToo && !window.matchMedia(WIDE).matches)) return null;
+        host = h('div', { class: 'pscr' + (window.matchMedia(WIDE).matches ? '' : ' mini') }); cap = h('div', { class: 'pcap' }); host.cap = cap; chRoot.appendChild(host); chRoot.appendChild(cap); place();
+        ro = new ResizeObserver(place); ro.observe(chRoot); on = A.on(function () { requestAnimationFrame(place); });
+        requestAnimationFrame(function () { place(); host && host.classList.add('in'); });
+        return host;
+      },
+      hide: function () { if (host) host.classList.remove('in'); },
+      destroy: function () { if (ro) ro.disconnect(); if (on) on(); if (host) host.remove(); if (cap) cap.remove(); host = cap = ro = on = null; }
+    };
+  }
+
+  function Art(root, chRoot) {
+    var cur = null, key = '', lkey = '', ov = Overlay({ frame: function () { return cur; } }, chRoot || root.parentNode), api;
+    api = {
+      overlay: ov,
+      frame: function () { return cur; },
       set: function (k, inst) {
-        if (!k) { if (cur) { cur.classList.remove('in'); var o = cur; setTimeout(function () { o.remove(); }, inst ? 0 : 600); cur = null; key = ''; } return; }
-        var sc = A.assets.scene(k); if (key === sc.url) return; key = sc.url;
+        if (!k || (lkey && k !== lkey)) ov.destroy(); // the live screen survives a theme swap of the same scene, not a change of scene
+        if (!k) { lkey = ''; if (cur) { cur.classList.remove('in'); var o = cur; setTimeout(function () { o.remove(); }, inst ? 0 : 600); cur = null; key = ''; } return; }
+        var sc = A.assets.scene(k); if (lkey === k && cur && !A.reduced()) inst = false; // same scene, new theme: cross-fade once the next picture is decoded
+        lkey = k; if (key === sc.url) return; key = sc.url;
         var f = sceneFrame(sc), old = cur; cur = f; root.appendChild(f);
         var show = function () { f.classList.add('in'); if (f.refit) f.refit(); if (old) { old.classList.remove('in'); setTimeout(function () { old.remove(); }, inst ? 0 : 700); } };
-        if (inst) { f.classList.add('instant'); show(); } else { var im = f.querySelector('img'); (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { requestAnimationFrame(show); }); }
+        if (inst) { f.classList.add('instant'); show(); } else { var im = f.querySelector('img') || { decode: null }; (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { requestAnimationFrame(show); }); }
       },
       key: function () { return key; },
       focus: function (on) { root.classList.toggle('focus', !!on); }
     };
+    // theme change: the next theme's picture is preloaded (sceneFrame), decoded, then cross-faded in; state, chapter and live screen are untouched
+    api.off = A.on(function () { if (lkey && cur && A.assets.scene(lkey).url !== key) api.set(lkey); });
+    return api;
   }
 
   // A chapter that is one self-contained scroll film (slide 1). It keeps the same controller shape the shell expects.
@@ -94,11 +132,11 @@
       var kick = h('p', { class: 'kick' }, h('b', null, String(n).padStart(2, '0')), ' · ' + t('s.' + n));
       top.appendChild(h('div', { class: 'copycol' }, kick, copy, dock)); top.appendChild(live); body.appendChild(top);
       var h1 = h('h1', { class: 'sr' }, t('s.' + n)); root.appendChild(h1); root.appendChild(artEl); root.appendChild(body); view.replaceChildren(root);
-      var art = Art(artEl), tl = null, act = Math.max(0, Math.min(def.acts.length - 1, o.act || 0)), info = {}, cleanups = [], ctl;
+      var art = Art(artEl, root), tl = null, act = Math.max(0, Math.min(def.acts.length - 1, o.act || 0)), info = {}, cleanups = [], ctl;
 
       function teardown() {
         if (tl) tl.cancel(); cleanups.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
-        copy.replaceChildren(); live.replaceChildren(); dock.replaceChildren(); live.className = 'live'; root.classList.remove('asking', 'focus', 'ready', 'live-on'); art.focus(false);
+        copy.replaceChildren(); live.replaceChildren(); dock.replaceChildren(); live.className = 'live'; root.classList.remove('asking', 'focus', 'ready', 'live-on'); art.focus(false); art.overlay.destroy();
       }
       function render(instant) {
         teardown();
@@ -135,7 +173,7 @@
         rerender: function (instant) { render(instant); },
         onAct: o.onAct, onReady: o.onReady,
         goAct: function (i) { act = Math.max(0, Math.min(def.acts.length - 1, i)); A.set({ act: act }, true); render(false); },
-        destroy: function () { teardown(); },
+        destroy: function () { teardown(); art.off(); },
         dockEl: dock, liveEl: live
       };
       A.stage.ctl = ctl; render(!!o.instant);

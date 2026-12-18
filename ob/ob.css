@@ -1,15 +1,16 @@
 /* Amuwa AIQR cinematic onboarding: tokens, frame, controls. Stage and chapter styles are in cine.css, demo parts in demos.css. */
 :root {
-  /* light: warm ivory paper, espresso ink, antique gold accents */
-  --bg: #FAF5ED; --surface: #FFFFFF; --edu: #E9DCCB; --primary: #392A21; --on-primary: #F7EFE0;
-  --accent: #A77B3D; --text: #392A21; --text2: #75665C; --border: #DCCDB9; --ok: #347A60; --err: #A5432F;
-  --problem: #BA5947; --solution: #347A60; --gold: #A77B3D;
-  --primary-soft: #F1E6D4; --primary-ink: #6F4B1F; --edu-card: #FFFFFF; --edu-line: #DCCDB9; --ok-soft: #DDEBE3; --err-soft: #F4E2DD; --ok-ink: #26654D;
-  --shadow: 0 1px 2px rgba(57, 42, 33, .08), 0 8px 24px rgba(57, 42, 33, .09);
-  --shadow-lg: 0 2px 4px rgba(57, 42, 33, .1), 0 22px 50px rgba(57, 42, 33, .18);
-  --focus: 0 0 0 3px rgba(167, 123, 61, .4);
-  --chart1: #D9C3A0; --chart2: #392A21; --chart3: #A77B3D;
-  --ph-acc: #6F4B1F; --ph-soft: #F6EBDA; --ph-line: #E7DAC6; --ph-ink: #2B2119; --ph-mute: #6B5F55;
+  /* light: a naturally lit café. Coffee-brown and champagne, white only where contrast needs it */
+  --veil: 242 231 217;
+  --bg: #F2E7D9; --surface: #EAD8C4; --edu: #E8D6C0; --deep: #D5B99C; --primary: #765039; --on-primary: #FBF4E8;
+  --accent: #765039; --text: #302016; --text2: #735844; --border: #C9AF94; --ok: #397B65; --err: #A84D3B;
+  --problem: #A84D3B; --solution: #397B65; --gold: #B58B50; --gold-ink: #725024; --champagne: #D6B47B;
+  --primary-soft: #E9D8C2; --primary-ink: #5E3F2B; --edu-card: #EFE2D1; --edu-line: #C9AF94; --ok-soft: #D9E3D2; --err-soft: #EBD3C8; --ok-ink: #26654D;
+  --shadow: 0 1px 2px rgba(57, 42, 33, .1), 0 8px 24px rgba(87, 56, 33, .12);
+  --shadow-lg: 0 2px 4px rgba(57, 42, 33, .12), 0 22px 50px rgba(87, 56, 33, .2);
+  --focus: 0 0 0 3px rgba(118, 80, 57, .38);
+  --chart1: #D9C0A5; --chart2: #765039; --chart3: #D6B47B;
+  --ph-acc: #765039; --ph-soft: #EADBC6; --ph-line: #D3BCA1; --ph-ink: #2B2119; --ph-mute: #6D5547; --ph-bg: #F6EDE0;
   --font: Poppins, 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Playfair Display', Georgia, 'Noto Sans Devanagari', serif;
   --r: 12px; --hdr: 52px; --ftr: 60px; --ease: cubic-bezier(.22, .8, .24, 1);
@@ -20,14 +21,16 @@
 }
 /* dark is its own scene: lamp-lit espresso with gold, not an inverted light theme */
 :root[data-theme="dark"] {
-  --bg: #15110E; --surface: #29221D; --edu: #2C211A; --primary: #D6B47B; --on-primary: #15110E;
-  --accent: #D6B47B; --text: #F7EFE0; --text2: #BCB0A3; --border: #45352B; --ok: #7EC3A0; --err: #E58A73;
-  --problem: #E58A73; --solution: #7EC3A0; --gold: #D6B47B;
-  --primary-soft: #3A2E22; --primary-ink: #E6C99A; --edu-card: #342921; --edu-line: #45352B; --ok-soft: #1F3329; --err-soft: #3D2620; --ok-ink: #7EC3A0;
+  --deep: #46372A; --champagne: #D9B77C; --ph-bg: #F0E6D6;
+  --veil: 25 20 16;
+  --bg: #191410; --surface: #251D17; --edu: #2C211A; --primary: #D9B77C; --on-primary: #191410;
+  --accent: #D9B77C; --text: #F5EADF; --text2: #B9A897; --border: #45352B; --ok: #80C5A7; --err: #E58A73;
+  --problem: #E58A73; --solution: #80C5A7; --gold: #D9B77C; --gold-ink: #D9B77C;
+  --primary-soft: #3A2E22; --primary-ink: #E6C99A; --edu-card: #31261F; --edu-line: #45352B; --ok-soft: #1F3329; --err-soft: #3D2620; --ok-ink: #80C5A7;
   --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .32);
   --shadow-lg: 0 2px 4px rgba(0, 0, 0, .4), 0 22px 50px rgba(0, 0, 0, .5);
   --focus: 0 0 0 3px rgba(214, 180, 123, .45);
-  --chart1: #6B5640; --chart2: #D6B47B; --chart3: #7EC3A0;
+  --chart1: #6B5640; --chart2: #D9B77C; --chart3: #80C5A7;
   color-scheme: dark;
 }
 :root[data-lang="hi"], :root[data-lang="mr"] { --font: 'Noto Sans Devanagari', Poppins, system-ui, sans-serif; }
@@ -53,7 +56,7 @@ svg[viewBox="0 0 24 24"]:not([class]) { width: 1.25em; height: 1.25em; flex: non
 .app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; background: var(--bg); }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; min-height: var(--hdr); padding: 6px clamp(14px, 2.4vw, 28px); background: var(--bg); border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); z-index: 6; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand img { height: 32px; width: 32px; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px; }
+.brand img { height: 32px; width: 32px; object-fit: contain; border-radius: 8px; background: #FBF3E6; padding: 2px; }
 .wordmark { font: 600 16px/1 var(--font); letter-spacing: .02em; color: var(--text); }
 .wordmark b { color: var(--accent); font-weight: 700; }
 .prog { min-width: 0; display: grid; gap: 3px; }
@@ -107,6 +110,12 @@ svg[viewBox="0 0 24 24"]:not([class]) { width: 1.25em; height: 1.25em; flex: non
 .btn.ghost:hover { border-color: var(--primary); }
 .btn.text { background: none; color: var(--primary-ink); min-height: 40px; padding: 0 10px; font-weight: 500; font-size: 13px; }
 .btn.text:hover { text-decoration: underline; }
+/* Save and resume later: a crisp bookmark in the theme accent, 17px icon, 13px medium label */
+.savebtn { color: var(--primary-ink); gap: 7px; border-radius: 99px; }
+.savebtn svg { width: 17px; height: 17px; color: var(--accent); stroke-width: 2.1; transition: transform .18s var(--ease), color .18s; }
+.savebtn:hover { text-decoration: none; background: var(--primary-soft); }
+.savebtn:hover svg { transform: translateY(-1px); color: var(--gold); }
+.savebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; background: var(--primary-soft); }
 .btn.sm { min-height: 36px; padding: 0 14px; font-size: 12.5px; }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
 .btn svg { width: 18px; height: 18px; flex: none; }
@@ -206,7 +215,7 @@ dialog.drawer[open] { animation: slideIn .28s var(--ease); display: flex; flex-d
 .phone::before, .phone::after { content: ''; position: absolute; width: 3px; background: #3a2e26; border-radius: 2px; }
 .phone::before { right: -3px; top: 22%; height: 11%; }
 .phone::after { left: -3px; top: 18%; height: 7%; box-shadow: 0 calc(var(--pw) * .12) 0 #3a2e26; }
-.scr { position: relative; height: 100%; border-radius: calc(var(--pw) * .12); overflow: hidden; background: #FFFFFF; color: #2B2119; display: flex; flex-direction: column; font-size: calc(var(--pw) * .052); line-height: 1.4; container-type: inline-size; isolation: isolate; }
+.scr { position: relative; height: 100%; border-radius: calc(var(--pw) * .12); overflow: hidden; background: var(--ph-bg, #F6EDE0); color: #2B2119; display: flex; flex-direction: column; font-size: calc(var(--pw) * .052); line-height: 1.4; container-type: inline-size; isolation: isolate; }
 .scr .sb { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--pw) * .03) calc(var(--pw) * .07) 0; font-size: calc(var(--pw) * .04); font-weight: 600; height: calc(var(--pw) * .1); flex: none; }
 .scr .sb i { width: calc(var(--pw) * .24); height: calc(var(--pw) * .06); background: #171210; border-radius: 99px; position: absolute; left: 50%; top: calc(var(--pw) * .022); transform: translateX(-50%); }
 .scr .sb em { width: calc(var(--pw) * .09); height: calc(var(--pw) * .04); border: 1.5px solid #2B2119; border-radius: 3px; font-style: normal; position: relative; }

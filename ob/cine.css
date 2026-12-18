@@ -6,12 +6,32 @@
 /* ---------- art (only where a chapter's story needs a scene) ---------- */
 .art { position: absolute; inset: 0; container-type: size; overflow: hidden; transition: opacity .7s ease; }
 .art:empty { display: none; }
-.art.focus { opacity: .38; }
+.art.focus { opacity: .9; }
 @media (max-width: 899px) { .art.focus { opacity: 1; } }
-.frame { position: absolute; left: var(--fx); top: var(--fy); width: max(100%, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; margin-left: calc(var(--shift, 0) * 1%); transform: translate(calc(var(--fx) * -1), calc(var(--fy) * -1)); opacity: 0; transition: opacity .7s ease; container-type: inline-size; }
+/* every scene frame is full-bleed: the photo covers the whole stage edge to edge (no offset, no padded wrapper), the veil sits above it and below the text */
+.frame { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; container-type: inline-size; overflow: hidden; }
 .frame.in { opacity: 1; }
-.frame > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.frame > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); user-select: none; }
 .frame.in > img { animation: drift 18s ease-out both; }
+/* one continuous theme-aware veil: espresso or coffee-cream, strongest behind the copy, fading to nothing before the subject */
+.frame:not(.shopscene)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(var(--veil) / .94) 0%, rgb(var(--veil) / .82) 24%, rgb(var(--veil) / .3) 49%, rgb(var(--veil) / 0) 75%); }
+@media (max-width: 899px) { .frame:not(.shopscene)::after { background: linear-gradient(180deg, rgb(var(--veil) / 0) 45%, rgb(var(--veil) / .55) 80%, rgb(var(--veil) / .95) 100%); } }
+/* v3 veil stops per theme (brief): light .97/.86/.35, dark .94/.82/.30. Phone scenes keep the text column denser, ending before the phone. */
+@media (min-width: 900px) {
+  html:not([data-theme="dark"]) .frame:not(.shopscene)::after { background: linear-gradient(90deg, rgb(var(--veil) / .97) 0%, rgb(var(--veil) / .86) 24%, rgb(var(--veil) / .35) 49%, rgb(var(--veil) / 0) 75%); }
+  html .frame.phonescene:not(.shopscene)::after { background: linear-gradient(90deg, rgb(var(--veil) / .97) 0%, rgb(var(--veil) / .96) 40%, rgb(var(--veil) / .86) 50%, rgb(var(--veil) / 0) 68%); }
+}
+/* night is a mood of the same photo, never a different, dark pane: a little dimmer and cooler, in both themes */
+.frame.night > img { filter: brightness(.8) saturate(.9); }
+:root[data-theme="dark"] .frame.night > img { filter: brightness(.62) saturate(.85); }
+/* the closed shop: the owner's own storefront on a theme canvas (cream-coffee in light, espresso in dark), dimmed by a theme-specific dusk scrim */
+.shopscene { background: radial-gradient(90% 80% at 66% 55%, #F8EEDF 0%, #EBD8C0 62%, #DCC3A4 100%); }
+:root[data-theme="dark"] .shopscene { background: radial-gradient(90% 80% at 66% 55%, #4a3322 0%, #2a1d14 60%, #191410 100%); }
+.shopscene .ss-shop { position: absolute; left: 66%; top: 55%; height: min(88%, 80cqw); aspect-ratio: 1; transform: translate(-50%, -50%); filter: brightness(.9) saturate(.95); }
+.shopscene.dusk .ss-shop { filter: brightness(.72) saturate(.85); }
+.shopscene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(var(--veil) / .94) 0%, rgb(var(--veil) / .8) 26%, rgb(var(--veil) / .2) 52%, rgb(var(--veil) / 0) 74%); }
+.shopscene .ss-shop .sf { width: 100%; }
+.shopscene .ss-closed { position: absolute; left: 66%; top: 62%; transform: translate(-50%, -50%); padding: .5em 1.1em; border-radius: 4px; background: rgba(34, 24, 17, .86); border: 1px solid #D6B47B; color: #F3D9A0; font: 600 clamp(11px, 1.3cqw, 16px)/1 var(--font); letter-spacing: .18em; text-transform: uppercase; }
 @keyframes drift { from { transform: scale(1.035) translateX(-.6%); } to { transform: scale(1); } }
 
 /* ---------- body: copy | live. .stg is the one scroller; nothing inside it scrolls on its own ---------- */
@@ -21,8 +41,7 @@
 .copycol { position: relative; max-width: 620px; display: grid; gap: 12px; min-width: 0; align-content: center; margin-block: auto; }
 .copycol::before { content: ''; position: absolute; inset: -24px -64px -24px -48px; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0, color-mix(in srgb, var(--bg) 72%, transparent) 68%, transparent); pointer-events: none; }
 .kick { font: 500 var(--t-kick)/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--primary-ink); display: flex; gap: 10px; align-items: center; }
-.kick b { color: var(--gold); font-weight: 600; }
-.kick::after { content: ''; height: 1px; width: 40px; background: var(--gold); opacity: .7; }
+.kick b { color: var(--gold-ink); font-weight: 600; }
 :root[data-lang="hi"] .kick, :root[data-lang="mr"] .kick, :root[data-lang="mren"] .kick { letter-spacing: .03em; text-transform: none; }
 .copy { display: grid; gap: 2px; min-height: 2.4em; }
 
@@ -39,7 +58,7 @@
 .k-solve { color: var(--solution); }
 .k-sub { font: 400 var(--t-body)/1.65 var(--font); color: var(--text2); letter-spacing: 0; max-width: 46ch; margin-top: 4px; }
 .k-tag { font: 400 var(--t-body)/1.5 var(--font); color: var(--text2); letter-spacing: .01em; }
-.kw { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--gold); }
+.kw { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--gold-ink); }
 .k-punch .kw { color: var(--problem); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: .14em; }
 .k-solve .kw { color: var(--solution); }
 .k-sub .kw { font-family: var(--font); font-style: normal; font-weight: 500; color: var(--text); }
@@ -84,6 +103,7 @@
 :root[data-theme="dark"] .sf-sign[data-kind="svg"] .sf-name { text-shadow: 0 0 14px color-mix(in srgb, var(--sign, #D6B47B) 55%, transparent), 0 1px 0 rgba(0, 0, 0, .4); }
 .sf-name { display: block; max-width: 100%; font-family: var(--serif); font-weight: var(--sign-w, 700); letter-spacing: .02em; text-transform: none; white-space: nowrap; line-height: 1.1; overflow-wrap: anywhere; padding: 0 3%; }
 :root[data-lang="hi"] .sf-name, :root[data-lang="mr"] .sf-name { font-family: var(--font); font-weight: 600; }
+.sf-sign[data-kind="raster"] .sf-name { text-shadow: 0 0 12px rgba(255, 214, 140, .45), 0 1px 0 rgba(0, 0, 0, .5); letter-spacing: .06em; }
 .sf-sign.ghost { opacity: .55; }
 .scene-sign { color: #D6B47B; }
 :root[data-theme="light"] .scene-sign { color: #F7EFE0; }
@@ -121,7 +141,7 @@
 .loc-stage > .phone, .loc-stage > .loc-sf { position: relative; z-index: 1; }
 .loc-sf { display: grid; gap: 8px; align-self: center; min-width: 0; }
 .loc-sf .sf { width: 100%; }
-.arrive-note { font-size: var(--t-help); color: var(--solution); font-weight: 500; min-height: 1.2em; text-align: center; }
+.arrive-note { font-size: var(--t-help); color: var(--ok-ink); font-weight: 500; min-height: 1.2em; text-align: center; }
 .loc-form { display: grid; gap: 12px; }
 .loc-form .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 .loc-form .fgrid > .span2 { grid-column: 1 / -1; }
@@ -192,3 +212,33 @@
 .sum-sf { width: 92px; flex: none; }
 /* the stage already pads the page; the plans wrapper must not pad it a second time */
 .l-wide .wrapw { padding: 8px 0 40px; max-width: 1180px; }
+
+/* ---------- v3 phone scenes: the supplied phone photograph in a 16:9 cover box, with the live screen laid over the display ---------- */
+.frame.phonescene > .pbox { position: absolute; width: calc(max(100%, 100cqh * 16 / 9) * var(--zoom, 1)); aspect-ratio: 16 / 9; left: var(--cx); top: var(--cy); transform: translate(calc(var(--ix) * -1), calc(var(--iy) * -1)); }
+.frame.phonescene > .pbox > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pscr { position: absolute; z-index: 3; overflow: hidden; opacity: 0; pointer-events: none; background: var(--ph-bg); color: var(--ph-ink); transition: opacity .5s ease .25s, left .6s ease, top .6s ease, width .6s ease, height .6s ease, border-radius .6s ease; contain: layout paint; }
+.pscr.in { opacity: 1; pointer-events: auto; }
+.pscr > .phone.bare { width: 100%; height: 100%; aspect-ratio: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.pscr > .phone.bare::before, .pscr > .phone.bare::after { display: none; }
+.pscr .scr { border-radius: 0; background: var(--ph-bg); color: var(--ph-ink); }
+.pscr .sb em { border-color: var(--ph-ink); } .pscr .sb em::after { background: var(--ph-ink); }
+.pscr .sb { color: var(--ph-ink); }
+.pscr[data-view="ig"] > :nth-child(2), .pscr[data-view="fb"] > :nth-child(1) { display: none; }
+.pcap { position: absolute; z-index: 3; width: min(360px, 40vw); transform: translateX(-50%); display: grid; justify-items: center; pointer-events: auto; }
+.pcap .soc-pan, .pcap .c4s { gap: 6px; }
+.pcap .j-ctl { background: color-mix(in srgb, var(--surface) 90%, transparent); border-radius: 14px; padding: 6px 10px; }
+.pcap .cap { margin: 0; font-size: 12px; color: var(--text); text-align: center; text-shadow: 0 0 6px rgb(var(--veil) / .8); }
+.pcap .cap { background: color-mix(in srgb, var(--surface) 88%, transparent); padding: 4px 10px; border-radius: 10px; text-shadow: none; }
+.pscr .c4p .stats { font-size: .88em; gap: .5em; }
+.pscr .pg.wa { font-size: 1.15em; }
+.pscr.mini { container-type: size; }
+.pscr.mini .mini-pf { height: 100%; display: grid; grid-template-rows: auto auto auto 1fr; justify-items: center; gap: 4cqh; padding: 6cqh 8cqw; font-size: 9cqw; }
+.pscr.mini .c4av { width: 22cqw; aspect-ratio: 1; border-radius: 50%; background-size: cover; background-position: center; background-color: var(--ph-soft); }
+.pscr.mini b { font-weight: 650; line-height: 1.1; text-align: center; font-size: 1em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pscr.mini i { font-style: normal; font-weight: 650; font-size: .8em; background: var(--ph-acc); color: #fff; padding: .15em 1.2em; border-radius: 99px; }
+.pscr.mini .mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5cqw; width: 100%; min-height: 0; }
+.pscr.mini .mg .ph { display: block; overflow: hidden; background: var(--ph-soft); min-height: 0; } .pscr.mini .mg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* appointment photographs: daylight, a very slow camera settle (opacity/transform only) */
+.frame.appt.in > img { animation: apptcam 16s ease-out both; }
+@keyframes apptcam { from { transform: scale(1.06); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .frame.appt.in > img { animation: none; } }

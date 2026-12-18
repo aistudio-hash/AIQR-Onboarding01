@@ -127,7 +127,7 @@
     var occ = h('img', { class: 'occ', alt: '', src: DIR + SC[4].f + '.webp', 'aria-hidden': 'true', loading: 'lazy', decoding: 'async', style: { 'clip-path': HAND5 } });
 
     // ---------- scene 6: welcome back + CTA ----------
-    var welcome = html('<div class="wel" style="left:71%;top:19%"><span>' + esc(t('film.welcome')) + '</span></div>');
+    var welcome = html('<div class="wel"><span>' + esc(t('film.welcome')) + '</span></div>');
     var nextday = html('<div class="nd"><span>' + esc(t('film.next')) + '</span></div>');
     var cta = h('button', { class: 'btn pri film-cta', type: 'button', on: { click: function () { A.go(2); } } }, t('film.cta'), U.icon('fwd'));
 

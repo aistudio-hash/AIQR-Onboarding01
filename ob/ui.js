@@ -3,7 +3,7 @@
   var A = window.AIQR, h = A.h, t = A.t, U = (A.ui = {});
 
   var P = {
-    back: 'M15 5l-7 7 7 7', fwd: 'M9 5l7 7-7 7', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+    back: 'M15 5l-7 7 7 7', fwd: 'M9 5l7 7-7 7', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', bookmark: 'M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1z', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
     sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
     help: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3zM17 19c0 1.5-1.5 2-4 2', close: 'M6 6l12 12M18 6L6 18',
     phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z',
@@ -12,7 +12,7 @@
     play: 'M7 4l13 8-13 8z', pause: 'M7 5v14M17 5v14', redo: 'M20 5v5h-5M20 10A8 8 0 1 0 18 17', send: 'M4 12l16-8-6 16-3-7z',
     star: 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
     globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', heart: 'M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z',
-    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-3 0-5-1-4-3s4 0 4 3zm0 0c3 0 5-1 4-3s-4 0-4 3z', x: 'M6 6l12 12M18 6L6 18'
+    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-3 0-5-1-4-3s4 0 4 3zm0 0c3 0 5-1 4-3s-4 0-4 3z', x: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4'
   };
   U.icon = function (n, cls) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: cls }, h('path', { d: P[n], ns: 1 })); };
 

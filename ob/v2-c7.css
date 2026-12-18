@@ -1,0 +1,66 @@
+/* Chapter 7: analytics. One pane, on stage from the first line; the live feed becomes the dashboard in the same area. */
+.an-pane { width: 100%; max-width: 700px; display: grid; gap: 8px; }
+.an-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 34px; }
+.an-head .seg label { min-height: 34px; }
+.an-head .seg { visibility: hidden; opacity: 0; transition: opacity .5s ease; }
+.an-pane.is-dash .an-head .seg { visibility: visible; opacity: 1; }
+
+/* 4 + 3 tiles, so the second row has no hole */
+.an-pane .kpis { grid-template-columns: repeat(12, 1fr); gap: 8px; }
+.an-pane .kpi { grid-column: span 3; padding: 6px 12px; gap: 0; transition: opacity .5s ease, border-color .5s ease; }
+.an-pane .kpi:nth-child(n + 5) { grid-column: span 4; }
+.an-pane .kpi b { font-size: 19px; font-weight: 500; transition: color .5s ease; }
+.an-pane .kpi span { font-size: 11.5px; line-height: 1.25; }
+.an-pane .kpi.dim { opacity: .55; }
+.an-pane .kpi.dim b { color: var(--text2); }
+
+/* the story feed and the trend chart share one cell, so the pane never changes size */
+.an-main { display: grid; }
+.an-main > .card2 { grid-area: 1 / 1; transition: opacity .6s ease, transform .6s var(--ease), visibility 0s linear .6s; }
+.an-chart { opacity: 0; visibility: hidden; transform: translateY(8px); }
+.an-pane.is-dash .an-chart { opacity: 1; visibility: visible; transform: none; transition-delay: 0s, 0s, 0s; }
+.an-pane.is-dash .an-feed { opacity: 0; visibility: hidden; transform: translateY(-8px); pointer-events: none; }
+.an-feed h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-flex; gap: 6px; align-items: baseline; font-size: 12px; font-weight: 400; color: var(--text2); padding: 2px 10px; border-radius: 99px; background: var(--primary-soft); }
+.pill b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.evs { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; align-content: start; min-height: calc(5 * 37px); }
+.ev { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 10px; background: var(--primary-soft); font-size: 13px; animation: an-ev .45s var(--ease) both; }
+.ev .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); color: var(--primary); }
+.ev .ic svg { width: 16px; height: 16px; }
+.ev.claim .ic, .ev.redeem .ic { color: var(--solution); }
+.ev time { font-size: 11.5px; color: var(--text2); font-variant-numeric: tabular-nums; }
+@keyframes an-ev { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+.an-pane .bars { display: block; width: 100%; height: auto; }
+.an-pane .bars .b { transform-box: fill-box; transform-origin: 50% 100%; animation: an-rise .7s var(--ease) both; animation-delay: calc(var(--k, 0) * 45ms); }
+@keyframes an-rise { from { transform: scaleY(0); } to { transform: none; } }
+.an-pane .card2 { padding: 10px 14px; gap: 6px; }
+.an-pane .funnel, .an-pane .rwperf { gap: 6px; }
+.an-pane .rp-b { height: 16px; gap: 2px; }
+.an-pane .rp-b i { height: 7px; }
+.an-pane .fn-bar { height: 12px; }
+.an-pane .fn-r { grid-template-columns: 78px minmax(0, 1fr) auto; }
+.an-pane .rp-r { grid-template-columns: 104px minmax(0, 1fr) auto; }
+.an-pane .fn-bar i { transition: width .7s var(--ease); }
+.an-note { font-size: var(--t-help); color: var(--text2); line-height: 1.45; }
+
+@media (max-width: 560px) {
+  .an-pane .kpis { grid-template-columns: 1fr 1fr; }
+  .an-pane .kpi, .an-pane .kpi:nth-child(n + 5) { grid-column: auto; }
+  .an-pane .kpi:last-child { grid-column: 1 / -1; }
+  .an-pane .dash-2 { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-pane .bars .b, .ev { animation: none; }
+  .an-main > .card2, .an-pane .kpi, .an-head .seg { transition: none; }
+}
+/* on mobile the stage stacks: the pane takes the full column (a size-contained live box would otherwise shrink to nothing) */
+@media (max-width: 899px) { .ch-7 .live.scroll { align-self: stretch; container-type: normal; padding-bottom: 0; } }
+/* laptop height (1366x768): keep the whole pane inside the stage without internal scrolling */
+@media (min-width: 900px) and (max-height: 820px) {
+  .an-pane { gap: 6px; }
+  .an-pane .bars { max-height: 118px; }
+  .an-pane .card2 { padding: 8px 12px; }
+  .evs { min-height: calc(5 * 33px); gap: 4px; }
+  .ev { padding: 3px 8px; }
+}

@@ -125,7 +125,105 @@ test('industries: 15 entries, search by name, alias and Devanagari', () => {
   const fs = require('fs'), path = require('path'), seen = new Set();
   for (const i of I.LIST) {
     assert.ok(!seen.has(i.sf), i.id + ' shares art ' + i.sf); seen.add(i.sf);
-    for (const th of ['light', 'dark']) assert.ok(fs.existsSync(path.join(__dirname, '../img/art/storefronts', i.sf + '-' + th + '.svg')), i.sf + ' ' + th);
+    // jewellery is the supplied raster cut-out; every other shop is the warm evening-lit SVG, used in both themes
+    const f = i.sf === 'jewellery' ? '../img/photo/jewellery-storefront.webp' : '../img/art/storefronts/' + i.sf + '-dark.svg';
+    assert.ok(fs.existsSync(path.join(__dirname, f)), i.sf);
   }
   for (const i of I.LIST) assert.ok(i.roi.footfall > 0 && i.roi.value > 0);
+});
+
+test('ROI calculator: hierarchy, honest negatives, validation and defaults', () => {
+  const base = { footfall: 20, days: 25, value: 1000, repeat: 4, margin: 30, plan: 'basic', reward: 0, promo: 0, setup: 0 };
+  const r = C.roi(base);
+  // revenue -> gross profit -> contribution after every entered cost, each one step apart
+  assert.strictEqual(r.addRevenue, 20000);
+  assert.strictEqual(r.addProfit, 6000);
+  assert.strictEqual(r.annualProfit, 72000);
+  assert.strictEqual(r.annualCost, 5000);
+  assert.strictEqual(r.contribution, 67000);
+  near(r.roiPct, 1340);
+  // a loss is reported as a loss, never floored at zero
+  const loss = C.roi({ ...base, repeat: 0.1, plan: 'enterprise', promo: 2000, setup: 3000 });
+  assert.ok(loss.contribution < 0 && loss.roiPct < 0);
+  // every entered cost is used once; ticking "already included" removes only the reward line
+  const all = C.roi({ ...base, plan: 'startup', reward: 100, promo: 200, setup: 300 });
+  assert.strictEqual(all.annualCost, 10000 + 1200 + 2400 + 300);
+  assert.strictEqual(C.roi({ ...base, plan: 'startup', reward: 100, promo: 200, setup: 300, rewardIncluded: true }).annualCost, 10000 + 2400 + 300);
+  // break-even additional purchases: annual cost spread over 12 months / gross profit per purchase
+  near(C.roi({ ...base, plan: 'enterprise' }).breakEvenPerMonth, 25000 / 12 / 300);
+  // plan prices straight from the official table
+  assert.deepStrictEqual(['basic', 'startup', 'enterprise'].map((p) => C.roi({ ...base, plan: p }).planCost), [5000, 10000, 25000]);
+  // zero margin or zero footfall: no NaN / Infinity anywhere
+  for (const z of [{ margin: 0 }, { footfall: 0 }, { value: 0 }]) {
+    const x = C.roi({ ...base, ...z });
+    for (const v of Object.values(x).filter((q) => typeof q === 'number')) assert.ok(Number.isFinite(v));
+  }
+  assert.strictEqual(C.roi({ ...base, margin: 0 }).breakEvenPerMonth, null);
+});
+
+test('ROI inputs: out-of-range entries are flagged and defaults resolve per industry', () => {
+  assert.deepStrictEqual(C.check({ footfall: 20, days: 31, repeat: 4, margin: 100 }), {});
+  assert.deepStrictEqual(Object.keys(C.check({ days: 0, repeat: 101, margin: -1, value: 'abc', footfall: '' })).sort(), ['days', 'margin', 'repeat', 'value']);
+  const ind = I.byId('salon').roi;
+  const r = C.resolve({ footfall: 40, plan: 'basic', promo: '' }, ind);
+  assert.strictEqual(r.footfall, 40); assert.strictEqual(r.promo, ind.promo); // saved wins, blank falls back
+  assert.strictEqual(r.plan, 'basic'); assert.strictEqual(r.setup, 0); assert.strictEqual(r.rewardIncluded, false);
+  assert.strictEqual(C.resolve(null, ind).plan, 'startup');
+});
+
+test('starting values are conservative, editable and never inflate the result', () => {
+  for (const i of I.LIST) {
+    const v = i.roi, x = C.roi({ ...v, plan: 'startup' }), all = C.compare(C.resolve({}, v));
+    assert.ok(v.repeat <= 2, `${i.id} repeat ${v.repeat}`);          // at most 2% of visits
+    assert.ok(v.margin <= 65, `${i.id} margin`);
+    assert.ok(x.roiPct < 100, `${i.id} default ROI ${Math.round(x.roiPct)}%`); // the base repeat assumption alone
+    for (const q of all) assert.ok(q.roiPct < 200, `${i.id} ${q.inputs.plan} default ROI ${Math.round(q.roiPct)}% with every included source`);
+    assert.deepStrictEqual(Object.keys(v).sort(), ['days', 'footfall', 'margin', 'promo', 'repeat', 'reward', 'value']);
+  }
+});
+
+test('v3 ROI: each plan counts only what it officially includes, from shared inputs', () => {
+  const shared = { footfall: 200 / 25, days: 25, value: 2000, margin: 30, reward: 0, promo: 0, setup: 0 }; // 200 visits a month
+  // fictional regression scenario: explicit per-plan assumptions of 0.5%, 1.25% and 3.5% of monthly visits (test values, not defaults)
+  const planLift = { basic: 0.5, startup: 1.25, enterprise: 3.5 };
+  const r = C.compare({ ...shared, repeat: 0, planLift });
+  assert.deepStrictEqual(r.map((x) => Math.round(x.addPurchases * 100) / 100), [1, 2.5, 7]);
+  assert.deepStrictEqual(r.map((x) => Math.round(x.roiPct * 10) / 10), [44, 80, 101.6]);
+  assert.deepStrictEqual(r.map((x) => x.annualCost), [5000, 10000, 25000]);
+  // equal benefits: the dearer plan returns a lower percentage, never a higher one (ROI is not multiplied by the plan)
+  const eq = C.compare({ ...shared, repeat: 1, reengage: 0, website: 0, ai: 0, booking: 0 });
+  assert.ok(eq[0].roiPct > eq[1].roiPct && eq[1].roiPct > eq[2].roiPct);
+  assert.strictEqual(eq[0].addPurchases, eq[2].addPurchases);
+  // a feature is counted only for plans that list it (official table): Basic has no messaging, website, AI or booking row
+  const ex = C.compare({ ...shared, repeat: 1, reengage: 1, website: 1, ai: 1, booking: 1 });
+  const on = (x) => x.sources.filter((q) => q.on).map((q) => q.id);
+  assert.deepStrictEqual(on(ex[0]), ['repeat']);
+  assert.deepStrictEqual(on(ex[1]), ['repeat', 'reengage']);
+  assert.deepStrictEqual(on(ex[2]), ['repeat', 'reengage', 'website', 'ai', 'booking']);
+  // double counting: overlapping sources are combined as a union, so five 10% sources reach 40.95%, not 50%
+  const dup = C.roi({ ...shared, plan: 'enterprise', repeat: 10, reengage: 10, website: 10, ai: 10, booking: 10 });
+  near(dup.liftPct, (1 - Math.pow(0.9, 5)) * 100); assert.ok(dup.liftPct < 50);
+  near(dup.sources.reduce((a, q) => a + q.purchases, 0), dup.addPurchases);
+});
+
+test('v3 ROI: low returns are negative, zero inputs are safe, zero cost is n/a, rapid plan switching is stable', () => {
+  const low = C.roi({ footfall: 5, days: 20, value: 300, margin: 20, repeat: 0.5, plan: 'enterprise', promo: 500, reward: 200, setup: 0 });
+  assert.ok(low.contribution < 0 && low.roiPct < 0);
+  for (const plan of ['basic', 'startup', 'enterprise']) {
+    const z = C.roi({ footfall: 0, days: 0, value: 0, margin: 0, repeat: 0, reengage: 0, website: 0, ai: 0, booking: 0, plan });
+    assert.strictEqual(z.addPurchases, 0); assert.strictEqual(z.contribution, -z.annualCost); assert.ok(Number.isFinite(z.roiPct));
+  }
+  assert.strictEqual(C.roi({ footfall: 10, days: 10, value: 1000, margin: 30, repeat: 1, plan: 'basic' }).planCost, 5000);
+  // purely functional: switching plans back and forth in any order gives identical results for the same inputs
+  const raw = { footfall: 20, days: 25, value: 1000, margin: 30, repeat: 2, reengage: 1, website: 1, ai: 1, booking: 1, promo: 500 };
+  const seq = ['enterprise', 'basic', 'startup', 'basic', 'enterprise', 'startup'], seen = {};
+  for (const plan of seq) { const x = C.roi({ ...raw, plan }); if (seen[plan]) assert.deepStrictEqual(x, seen[plan]); seen[plan] = x; }
+  // break-even purchases per month = annual investment / (12 x gross profit per purchase)
+  near(seen.startup.breakEvenPerMonth, seen.startup.annualCost / (12 * 300));
+});
+
+test('v3 ROI: defaults resolve the extra sources, saved values win', () => {
+  const ind = I.byId('salon').roi, r = C.resolve({ ai: 1 }, ind);
+  assert.strictEqual(r.ai, 1); assert.strictEqual(r.reengage, C.EXTRA_DEFAULTS.reengage);
+  assert.deepStrictEqual(Object.keys(C.check({ ai: 101, booking: -1 })).sort(), ['ai', 'booking']);
 });
