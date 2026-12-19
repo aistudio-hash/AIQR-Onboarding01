@@ -4,7 +4,7 @@ Sources: git history (confirmed), this account's session records and summaries (
 
 ## 2026-12-19 (new Claude account, continued from the handover pack)
 - **Confirmed baseline:** the repository branch `feat/nine-slide-onboarding` at `410b064` is identical to the handover `source/` folder. Unit tests 17/17, i18n 885 keys x 5 locales, key check clean before any change.
-- **Access:** GitHub push access to this repository is not available in the new account (read-only clone). The previous preview Artifact could not be opened from this account, so a new private Artifact was created (see the final entry for this day).
+- **Access:** at first GitHub push access was not available in the new account (read-only clone); it was granted later the same day. The previous preview Artifact could not be opened from this account, so a new private Artifact was created (see the final entry for this day).
 - **Implemented (master prompt + `config/plan-configuration.json`):**
   - Ch1: heading exactly "Let's build your digital business.", no subheading; four fields kept.
   - Ch2: tagline "Business owners deserve sleep too."; seven bubbles about 35% larger with no endless float; each opens a popup (desktop modal, phone bottom sheet) with the problem, two to three lines for the owner's industry, Previous/Next and focus return. "Save & Resume Later" renamed "Save" in all five languages.
@@ -20,7 +20,7 @@ Sources: git history (confirmed), this account's session records and summaries (
 - **Assumptions to confirm (user):** required sign-up fields (name, phone, business name, category, address, WhatsApp API status, consent); the documents list for WhatsApp API setup (none is shown until provided); `story.html` legacy page still uses the old root `config.js` plans and was not changed.
 
 - **Artifact:** new private Artifact "Amuwa AIQR: client onboarding" created from commit `914199f` files (146 files: index.html, config.js, logic.js, ob/** without tests, images used by the site). Slug `53c1b291-4a17-4f91-bed2-1015703f2863`, version `1797681058-8002`, owner-only. In the Artifact frame, the summary download, phone/email links and network sends are blocked by the sandbox, so requests show the honest "saved on this device" state there.
-- **GitHub:** committed locally as `914199f` on `feat/nine-slide-onboarding`; push refused (this account has no access to the repository). A git bundle and patch were prepared so the commit can be pushed once access is given. Not force-pushed; nothing pushed anywhere else.
+- **GitHub:** push access was granted later the same day; `914199f` and `04f6fe8` were pushed to `feat/nine-slide-onboarding` (fast-forward from `410b064`, no force-push, nothing pushed anywhere else).
 
 ## 2026-12-19 (previous account)
 - **Confirmed (commit 410b064, pushed):** complete six-page redesign from the user's `AIQR_Complete_Redesign` brief. New `ob/p1.js` to `p6.js`, `ob/d-*.js` demos, `ob/lead.js` honest request states, `ob/rules.js`, `ob/industries.js` (16 categories), owner images for 13 keys with phone crops, car wash category, 205 new i18n keys then 471 unused keys pruned (885 per language), 202 unused CSS selectors pruned, accessibility fixes (heading order, contrast, landmarks), rewritten `ONBOARDING.md` and `README.md`.
@@ -58,5 +58,5 @@ Sources: git history (confirmed), this account's session records and summaries (
 2. Provide the trial/subscription backend contract (user), feature video URL (user), support contact (user), document-upload/consent/storage contract (user).
 3. Native-speaker review of Hindi and Marathi (user).
 4. Real iPhone Safari and Android Chrome testing (user hardware).
-5. Give this account push access to `aistudio-hash/aiqr-onboarding01` (user); the new private Artifact replaces the old preview.
+5. Done: GitHub push access works in this account; the new private Artifact replaces the old preview.
 6. Daily report only when the user asks, per `03_DAILY_REPORT_AND_SYNC_PROTOCOL.md`. The user also keeps a Google Sheet report routine in a separate format; ask for the link and format when needed. It is not in this pack.
