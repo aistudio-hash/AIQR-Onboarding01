@@ -3,15 +3,20 @@
 (function () {
   var A = window.AIQR, h = A.h, t = A.t, U = A.ui, P = A.pricing;
   var OK = { received: 1, active: 1 };
+  // trial or subscription: the request that was actually made (falls back to the form's choice before anything was sent)
+  function kind(c) { return (c && c.kind) || A.state.reqKind || (A.state.flow === 'trial' ? 'trial' : 'subscribe'); }
+  function planId(c) { return (c && c.plan) || A.state.reqPlan || (A.state.flow === 'trial' ? P.TRIAL_PLAN : A.state.plan); }
+  function sk(c, st, part) { return (kind(c) === 'subscribe' ? 'n6.ss.' : 'n6.st.') + st + '.' + part; }
+  function label(c) { var p = P.byId(planId(c)) || P.byId(P.TRIAL_PLAN); return t('plan.' + p.id + '.name') + ' · ' + (kind(c) === 'trial' ? t('pc.trial', { n: p.freeTrialDays }) : A.inr(p.price) + t('plan.perYear') + ' · ' + t('f5.subReq')); }
+  function retry(c) { A.lead.submit(kind(c), planId(c)); }
 
   function summaryText(c) {
     var s = A.state, cat = s.cat === 'other' && s.catOther ? s.catOther : t('i.' + (s.cat || 'other') + '.name');
-    return [t('n6.file.t'), '', t('f.name') + ': ' + (s.name || ''), t('f.cat') + ': ' + cat, t('n1.custName') + ': ' + (s.custName || ''), t('n5.city') + ': ' + (s.city || ''),
-      t('n5.plan') + ': ' + t('plan.basic.name') + ' · ' + A.inr(P.byId('basic').price) + t('plan.perYear'), t('n5.len') + ': ' + t('n5.lenV'),
-      t('n6.status') + ': ' + t('n6.st.' + c.state + '.t'), c.ref ? t('n6.ref') + ': ' + c.ref : '', '', t('n6.file.note'), new Date().toISOString().slice(0, 10)].filter(function (x, i, a) { return x !== '' || a[i - 1] !== ''; }).join('\n');
+    return [t(kind(c) === 'trial' ? 'n6.file.t' : 'n6.file.ts'), '', t('f.name') + ': ' + (s.name || ''), t('f.cat') + ': ' + cat, t('f5.custName') + ': ' + (s.custName || ''), t('f5.address') + ': ' + (s.address || ''),
+      t('n5.plan') + ': ' + label(c), t('n6.status') + ': ' + t(sk(c, c.state, 't')), c.ref ? t('n6.ref') + ': ' + c.ref : '', '', t(kind(c) === 'trial' ? 'n6.file.note' : 'n6.file.notes'), new Date().toISOString().slice(0, 10)].filter(function (x, i, a) { return x !== '' || a[i - 1] !== ''; }).join('\n');
   }
   function download(c) {
-    var u = URL.createObjectURL(new Blob([summaryText(c)], { type: 'text/plain;charset=utf-8' })), a = h('a', { href: u, download: 'aiqr-trial-summary.txt' });
+    var u = URL.createObjectURL(new Blob([summaryText(c)], { type: 'text/plain;charset=utf-8' })), a = h('a', { href: u, download: 'aiqr-' + kind(c) + '-summary.txt' });
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
   function confetti(fx) {
@@ -30,12 +35,12 @@
     function paint(c) {
       var st = c.state, ok = !!OK[st] || st === 'sent'; d.dataset.state = st === 'sending' ? 'sending' : st === 'fail' || st === 'saved' ? 'fail' : 'ok'; d.setAttribute('aria-busy', st === 'sending' ? 'true' : 'false');
       title.textContent = st === 'sending' ? t('n6.st.sending.t') : ok ? t('n6.head') : t('n6.head.no');
-      sub.textContent = st === 'sending' ? t('n6.st.sending.d') : t('n6.st.' + st + '.d');
-      stat.replaceChildren(h('b', null, t('n6.status')), t('n6.st.' + st + '.t') + (c.ref ? ' · ' + t('n6.ref') + ': ' + c.ref : ''));
-      meta.textContent = t('plan.basic.name') + ' · ' + t('n5.len') + ': ' + t('n5.lenV');
-      steps.replaceChildren.apply(steps, (st === 'sending' ? [] : ok ? [1, 2, 3].map(function (i) { return t('n6.next.ok' + i); }) : [1, 2].map(function (i) { return t('n6.next.no' + i); })).map(function (x) { return h('li', null, x); }));
+      sub.textContent = st === 'sending' ? t('n6.st.sending.d') : t(sk(c, st, 'd'));
+      stat.replaceChildren(h('b', null, t('n6.status')), t(sk(c, st, 't')) + (c.ref ? ' · ' + t('n6.ref') + ': ' + c.ref : ''));
+      meta.textContent = label(c);
+      steps.replaceChildren.apply(steps, (st === 'sending' ? [] : ok ? [1, 2, 3].map(function (i) { return t((kind(c) === 'trial' ? 'n6.next.ok' : 'n6.next.sok') + i); }) : [1, 2].map(function (i) { return t('n6.next.no' + i); })).map(function (x) { return h('li', null, x); }));
       acts.replaceChildren();
-      if (st === 'fail' || st === 'saved') acts.append(btn('pri', 'n6.retry', function () { A.lead.submit('trial', 'basic'); }, 'redo'));
+      if (st === 'fail' || st === 'saved') acts.append(btn('pri', 'n6.retry', function () { retry(c); }, 'redo'));
       if (st !== 'sending') {
         acts.append(btn(ok ? 'pri' : 'ghost', 'n6.dl', function () { download(c); }, 'save'), btn('text', 'n6.help', function () { close(); A.openAssist(); }, 'help'), btn('text', 'n6.done', close));
         requestAnimationFrame(function () { var f = acts.querySelector('button'); if (f && d.open) f.focus(); });
@@ -47,7 +52,7 @@
     d.addEventListener('click', function (e) { if (e.target === d) close(); });
     d.addEventListener('close', function () { off(); d.remove(); if (onClose) onClose(); });
     document.body.appendChild(d); d.showModal();
-    var off = A.lead.on(paint); paint(A.lead.cur || { state: A.state.trialState || 'saved', ref: A.state.trialRef });
+    var off = A.lead.on(paint); paint(A.lead.cur || { state: A.state.trialState || 'saved', ref: A.state.trialRef, kind: A.state.reqKind, plan: A.state.reqPlan });
     return { close: close, el: d };
   }
 
@@ -56,10 +61,10 @@
       var m = null, c = function () { return A.lead.cur || { state: A.state.trialState || 'saved', ref: A.state.trialRef }; };
       function open() { if (m && m.el.isConnected) return; m = modal(function () { m = null; var b = ctx.live.querySelector('.reopen'); if (b) b.focus(); }); }
       ctx.onDestroy(function () { if (m) m.close(); });
-      tl.line('n6.page', 'solve').run(function () {
-        var st = h('p', { class: 'note', role: 'status' }); function paint() { var x = c(); st.textContent = t('n6.st.' + x.state + '.t') + (x.ref ? ' · ' + t('n6.ref') + ': ' + x.ref : ''); st.className = 'note' + (x.state === 'fail' || x.state === 'saved' ? ' warn' : ''); }
+      tl.line(kind(A.lead.cur) === 'trial' ? 'n6.page' : 'n6.page.s', 'solve').run(function () {
+        var st = h('p', { class: 'note', role: 'status' }); function paint() { var x = c(); st.textContent = t(sk(x, x.state, 't')) + (x.ref ? ' · ' + t('n6.ref') + ': ' + x.ref : ''); st.className = 'note' + (x.state === 'fail' || x.state === 'saved' ? ' warn' : ''); }
         paint(); ctx.onDestroy(A.lead.on(paint));
-        var w = h('div', { class: 'reveal wrapw t6' }, h('div', { class: 'sum-sf' }, A.storefront()), h('h2', null, A.state.name || t('demo.yourShop')), st,
+        var w = h('div', { class: 'reveal wrapw t6' }, h('div', { class: 'sum-sf' }, A.storefront()), h('h2', null, A.state.name || t('demo.yourShop')), h('p', { class: 't6-plan' }, label(c())), st,
           h('div', { class: 'row-btns' }, h('button', { class: 'btn pri reopen', type: 'button', on: { click: open } }, U.icon('check'), t('n6.view')), h('button', { class: 'btn', type: 'button', on: { click: function () { download(c()); } } }, U.icon('save'), t('n6.dl')),
             h('button', { class: 'btn text', type: 'button', on: { click: function () { A.openAssist(); } } }, U.icon('help'), t('n6.help'))));
         ctx.live.appendChild(w); ctx.reveal(w); open();

@@ -7,10 +7,18 @@ const fs = require('fs'), path = require('path');
 
 const near = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
 
-test('official prices and monthly equivalents', () => {
-  assert.deepStrictEqual(P.PLANS.map((p) => [p.id, p.price, p.monthly]), [['basic', 5000, 416.67], ['startup', 10000, 833.33], ['enterprise', 25000, 2083.33]]);
-  assert.strictEqual(P.ADDON.setup, 3000);
-  for (const p of P.PLANS) near(p.price / 12, p.monthly);
+test('plan matrix equals the approved configuration; Basic is the only trial plan', () => {
+  const approved = JSON.parse(fs.readFileSync(path.join(__dirname, '../config/plan-configuration.json'), 'utf8'));
+  const strip = (o) => { const { note, ...rest } = o; return rest; };
+  assert.deepStrictEqual(P.CONFIG, strip(approved));
+  assert.deepStrictEqual(P.PLANS.map((p) => [p.id, p.price, p.freeTrialDays]), [['basic', 5000, 15], ['startup', 10000, 0], ['enterprise', 25000, 0]]);
+  assert.deepStrictEqual(P.PLANS.filter((p) => p.trial).map((p) => p.id), ['basic']);
+  assert.strictEqual(P.TRIAL_PLAN, 'basic'); assert.strictEqual(P.trialDays(), 15);
+  assert.strictEqual(P.ROWS.length, 18);
+  for (const r of P.ROWS) assert.ok(r[1] in P.PLANS[0], r[1]);
+  assert.deepStrictEqual(P.plansWith('aiSalesAgent24x7'), ['enterprise']);
+  assert.deepStrictEqual(P.plansWith('webtara'), ['startup', 'enterprise']);
+  assert.strictEqual(P.ADDON, undefined, 'no unapproved add-on');
 });
 
 test('phone parsing: Indian numbers with or without country code, international with +', () => {
@@ -31,18 +39,29 @@ test('page 1 validation: name and category required, customer name and phone opt
   assert.deepStrictEqual(R.errors({ ...base, custPhone: '98765 43210' }, 1), {});
 });
 
-test('page 5 validation: contact, city and consent are required', () => {
-  const ok = { custName: 'Priya', custPhone: '9876543210', city: 'Pune', consent: true };
+test('page 5 onboarding form: required and optional fields', () => {
+  const ok = { custName: 'Priya', custPhone: '9876543210', name: 'Sharma Jewellers', cat: 'jewellery', address: '12 MG Road, Kothrud, Pune 411038', apiStatus: 'no', consent: true };
   assert.deepStrictEqual(R.errors(ok, 5), {});
   assert.ok(R.errors({ ...ok, custName: 'P' }, 5).custName);
   assert.ok(R.errors({ ...ok, custPhone: '' }, 5).custPhone);
-  assert.ok(R.errors({ ...ok, city: '' }, 5).city);
+  assert.ok(R.errors({ ...ok, address: 'Pune' }, 5).address);
+  assert.ok(R.errors({ ...ok, apiStatus: '' }, 5).apiStatus);
   assert.ok(R.errors({ ...ok, consent: false }, 5).consent);
-  assert.strictEqual(Object.keys(R.errors({}, 5)).length, 4);
+  // optional fields are only checked when filled in
+  assert.deepStrictEqual(R.errors({ ...ok, maps: 'https://maps.app.goo.gl/abc123', ig: '@sharmajewellers', fb: 'facebook.com/sharma', site: 'www.sharma.in', waNum: '98765 43210', refCode: 'AMW-102' }, 5), {});
+  assert.ok(R.errors({ ...ok, maps: 'not a link' }, 5).maps);
+  assert.ok(R.errors({ ...ok, ig: 'bad handle!' }, 5).ig);
+  assert.ok(R.errors({ ...ok, waNum: '123' }, 5).waNum);
+  assert.deepStrictEqual(R.errors({ ...ok, waNum: '123', waSame: true }, 5), {}, 'same as personal phone skips the WhatsApp number');
+  assert.deepStrictEqual(R.errors({ ...ok, site: 'nope', noSite: true }, 5), {}, "\"I don't have a website\" skips it");
+  assert.ok(R.errors({ ...ok, refCode: '#' }, 5).refCode);
+  assert.ok(R.errors({ ...ok, links: 'https://a.in nope' }, 5).links);
+  // no field asks for a document, password, OTP or API token
+  for (const k of Object.keys(R.errors({}, 5))) assert.ok(!/doc|pass|otp|token|key/i.test(k), k);
 });
 
 test('profile completion counts only the pages reached', () => {
-  const full = { name: 'Sharma', cat: 'jewellery', custName: 'Priya', custPhone: '9876543210', city: 'Pune', consent: true };
+  const full = { name: 'Sharma', cat: 'jewellery', custName: 'Priya', custPhone: '9876543210', address: '12 MG Road, Pune 411038', apiStatus: 'unsure', consent: true };
   assert.ok(R.completion({ ...full, maxSlide: 1 }) < 100);
   assert.strictEqual(R.completion({ ...full, maxSlide: 5 }), 100);
   assert.ok(R.completion({ ...full, consent: false, maxSlide: 5 }) < 100);

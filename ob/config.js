@@ -14,6 +14,14 @@
     // Official feature video (a hosted MP4/WebM or a YouTube/Vimeo embed URL). Empty = the page shows "Feature video coming soon".
     featureVideo: '',
     // Backend that confirms a trial request and returns { ok: true, ref? }. Empty = requests are saved on this device only (CONFIG.saveUrl is a no-cors lead sink that cannot confirm).
-    trialUrl: ''
+    trialUrl: '',
+    // Captions file (WebVTT) for the official video, if one is supplied.
+    featureVideoCaptions: '',
+    // Document upload for the WhatsApp API / verification step. PENDING: no upload, consent or storage contract has been supplied,
+    // so the form shows "Provide later" only. When approved, fill in, for example:
+    //   url: 'https://<approved-endpoint>', maxMB: 5, allowLater: true,
+    //   consentText: { en: '...' },  docs: [{ id: 'gst', label: { en: 'GST certificate' }, plans: ['startup', 'enterprise'], accept: 'image/*,application/pdf' }]
+    // Files are kept in memory only, never in the saved draft, and are sent as multipart/form-data after the request is accepted.
+    upload: { url: '', docs: [], maxMB: 5, allowLater: true, consentText: null }
   };
 })();

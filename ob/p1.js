@@ -1,4 +1,4 @@
-// Page 1: "Let's build your business." Four fields (business name, category, and the owner's optional name and phone) with the
+// Page 1: "Let's build your digital business." Four fields (business name, category, and the owner's optional name and phone) with the
 // storefront changing live beside them. The business name is rendered as real signboard text on the category's storefront.
 (function () {
   var A = window.AIQR, h = A.h, t = A.t, U = A.ui, I = A.industries;
@@ -40,6 +40,8 @@
     return field;
   }
 
+  A.ui.catCombo = combo;
+
   A.chapters[1] = function () {
     return { layout: 'form', acts: [function (ctx, tl) {
       var sf = A.storefront(), other, off, warm = '';
@@ -51,8 +53,8 @@
       off = A.on(function () { sf.update(); var u = A.state.cat && A.assets.scene('owner').url; if (u && u !== warm) { warm = u; A.assets.preload([u]); } }); // the owner photo of the chosen category is ready before Continue
       ctx.onDestroy(off);
       tl.line('n1.head').run(function () {
-        var intro = h('p', { class: 'n1-sub reveal' }, t('n1.sub')), f = h('div', { class: 'fields reveal' }, nameF, cat, other, cn, cp);
-        ctx.copy.appendChild(intro); ctx.reveal(intro); ctx.copy.appendChild(f); ctx.reveal(f);
+        var f = h('div', { class: 'fields reveal' }, nameF, cat, other, cn, cp); // no sub heading: the four fields follow the headline directly
+        ctx.copy.appendChild(f); ctx.reveal(f);
         var w = h('div', { class: 'reveal sf-wrap fill' }, sf); ctx.live.appendChild(w); ctx.reveal(w);
       }, 300);
       return { cta: 'cta.p1', fields: ['name', 'cat', 'catOther', 'custPhone'] };

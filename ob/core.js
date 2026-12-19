@@ -53,7 +53,10 @@
   var DEFAULTS = {
     v: 2, lang: 'en', theme: '', slide: 1, maxSlide: 1, act: 0, seen: {},
     cat: '', catOther: '', name: '', custName: '', custPhone: '', city: '', consent: false,
-    pbSeen: [], sol: 'a', solTab: '', plan: 'basic', trialState: '', trialAt: '', trialRef: ''
+    pbSeen: [], sol: 'a', solOpen: '', solTab: '', plan: 'basic', flow: 'trial', trialState: '', trialAt: '', trialRef: '', reqKind: '', reqPlan: '',
+    // page 5, the onboarding form (answers only: never documents, passwords, OTPs or API tokens)
+    refCode: '', address: '', maps: '', ig: '', fb: '', links: '', noSocial: false, waNum: '', waSame: false, site: '', noSite: false,
+    apiStatus: '', docsLater: true
   };
   // A draft saved by the nine-chapter version keeps the answers that still exist (category, business name, city, language, theme, the
   // owner's phone as the contact phone) and lands on the matching page of the six-page journey. Everything else is dropped.

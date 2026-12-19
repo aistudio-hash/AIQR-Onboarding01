@@ -18,6 +18,11 @@
     return /^[1-9]\d{7,14}$/.test(d) ? '+' + d : null;
   }
 
+  // a web address (http or https, with a dot in the host); a bare "www.x.in" or "x.com/..." is accepted too
+  function isUrl(v) { var x = String(v || '').trim(); if (!/^https?:\/\//i.test(x)) x = 'https://' + x; return /^https?:\/\/[^\s/?#]+\.[^\s/?#]{2,}([/?#]\S*)?$/i.test(x); }
+  // a social profile: a link, or an @handle / plain handle
+  function isHandle(v) { var x = String(v || '').trim(); return isUrl(x) || /^@?[A-Za-z0-9._]{2,40}$/.test(x); }
+
   // Errors for one page, as { fieldName: messageKey }. Optional fields only error when they are filled in wrongly.
   function errors(s, page) {
     var e = {};
@@ -27,10 +32,23 @@
       if (!L.cleanShopName(s.name)) e.name = 'v.name';
       if (has(s.custPhone) && !parsePhone(s.custPhone)) e.custPhone = 'v.phone';
     }
-    if (page === 5) {
+    if (page === 5) { // the onboarding form: A personal, B business, C digital, D WhatsApp API, E review
       if (String(s.custName || '').trim().length < 2) e.custName = 'v.tName';
       if (!parsePhone(s.custPhone)) e.custPhone = 'v.phone';
-      if (String(s.city || '').trim().length < 2) e.city = 'v.city';
+      if (has(s.refCode) && !/^[A-Za-z0-9-]{3,24}$/.test(String(s.refCode).trim())) e.refCode = 'v.ref';
+      if (!L.cleanShopName(s.name)) e.name = 'v.name';
+      if (!s.cat) e.cat = 'v.cat';
+      if (s.cat === 'other' && !has(s.catOther)) e.catOther = 'v.catOther';
+      if (String(s.address || '').trim().length < 10) e.address = 'v.address';
+      if (has(s.maps) && !isUrl(s.maps)) e.maps = 'v.url';
+      if (!s.noSocial) {
+        if (has(s.ig) && !isHandle(s.ig)) e.ig = 'v.handle';
+        if (has(s.fb) && !isHandle(s.fb)) e.fb = 'v.handle';
+        if (has(s.links) && !String(s.links).trim().split(/[\s,]+/).every(isUrl)) e.links = 'v.urls';
+      }
+      if (!s.waSame && has(s.waNum) && !parsePhone(s.waNum)) e.waNum = 'v.phone';
+      if (!s.noSite && has(s.site) && !isUrl(s.site)) e.site = 'v.url';
+      if (['yes', 'no', 'unsure'].indexOf(s.apiStatus) === -1) e.apiStatus = 'v.apiStatus';
       if (!s.consent) e.consent = 'v.consent';
     }
     return e;
@@ -41,7 +59,7 @@
     var e1 = errors(s, 1), e5 = errors(s, 5);
     return [
       ['cat', 1, !!s.cat && !e1.catOther], ['name', 1, !e1.name],
-      ['contact', 5, !e5.custName], ['phone', 5, !e5.custPhone], ['city', 5, !e5.city], ['consent', 5, !e5.consent]
+      ['contact', 5, !e5.custName], ['phone', 5, !e5.custPhone], ['address', 5, !e5.address], ['api', 5, !e5.apiStatus], ['consent', 5, !e5.consent]
     ].map(function (x) { return { id: x[0], page: x[1], ok: !!x[2] }; });
   }
   function completion(s) {
@@ -50,6 +68,6 @@
     return Math.round(c.filter(function (x) { return x.ok; }).length / all.length * 100);
   }
 
-  var api = { errors: errors, checklist: checklist, completion: completion, parsePhone: parsePhone };
+  var api = { errors: errors, checklist: checklist, completion: completion, parsePhone: parsePhone, isUrl: isUrl, isHandle: isHandle };
   if (typeof module !== 'undefined') module.exports = api; else root.AIQR.rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);

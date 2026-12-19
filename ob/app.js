@@ -32,11 +32,23 @@
       logo(),
       h('div', { class: 'tools' },
         h('div', { class: 'pc', role: 'img', 'aria-label': t('hdr.profileAria', { n: pct }), id: 'pc' }, ring(pct), h('b', null, t('hdr.profile', { n: pct })), h('b', { class: 'pn', 'aria-hidden': 'true' }, pct + '%')),
+        trialBtn(),
         sel,
         h('button', { class: 'ibtn', type: 'button', 'aria-pressed': dark, 'aria-label': dark ? t('hdr.toLight') : t('hdr.toDark'), title: dark ? t('hdr.toLight') : t('hdr.toDark'), on: { click: function () { A.set({ theme: dark ? 'light' : 'dark' }); applyTheme(); renderChrome(); rerender(true); } } }, U.icon(dark ? 'sun' : 'moon')),
         h('button', { class: 'ibtn assistbtn', type: 'button', 'aria-label': t('hdr.assist'), title: t('hdr.assist'), on: { click: openAssist } }, U.icon('help'))),
       h('div', { class: 'prog' }, h('div', { class: 'prog-top' }, h('b', { 'aria-live': 'polite' }, t('hdr.chapter', { n: n, total: A.config.total })), h('span', { class: 'hide-sm' }, t('s.' + n))), steps));
   }
+  // Start Free Trial is always in reach (pages 1 to 5). It opens the same form as every other trial button, with Basic selected.
+  function trialBtn() {
+    var s = A.state, n = s.slide, inTrial = n === 5 && s.flow === 'trial';
+    if (n >= A.config.total || inTrial) return null;
+    return h('button', { class: 'btn pri sm trialbtn', type: 'button', 'data-trial': 'header', 'aria-label': A.t('trial.cta.aria', { n: A.pricing.trialDays() }), on: { click: function () { A.startTrial(); } } },
+      h('span', { class: 'tb-l' }, A.t('trial.cta')), h('span', { class: 'tb-s', 'aria-hidden': 'true' }, A.t('trial.ctaShort')));
+  }
+  // One onboarding form for both: a free trial always means the Basic plan; Subscribe keeps the paid plan that was chosen.
+  A.startTrial = function () { A.set({ plan: A.pricing.TRIAL_PLAN, flow: 'trial' }); A.go(5); };
+  A.subscribe = function (planId) { if (!A.pricing.byId(planId)) return; A.set({ plan: planId, flow: 'subscribe' }); A.go(5); };
+
   function footer() {
     var s = A.state, t = A.t, n = s.slide, last = n === A.config.total, c = current, info = (c && c.info) || {}, playing = c && c.playing();
     var cta = info.cta || 'nav.continue';

@@ -217,9 +217,6 @@
 .wrapw h2 { font-size: 22px; font-weight: 600; }
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: stretch; padding-top: 16px; }
 .pcard { position: relative; display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px; padding: 28px 24px 24px; box-shadow: var(--shadow); transition: border-color .2s, box-shadow .2s, transform .2s; }
-.pcard.chosen { background: var(--deep); border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent), var(--shadow-lg); }
-.pcard.best { border-color: var(--accent); }
-.pcard.best.chosen { border-color: var(--primary); }
 .pbadges { position: absolute; top: -13px; left: 20px; right: 20px; display: flex; gap: 6px; flex-wrap: wrap; }
 .badge.gold { background: var(--accent); color: var(--on-primary); border-color: var(--accent); }
 .badge.rec { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
@@ -233,36 +230,28 @@
 .pf li svg { width: 18px; height: 18px; color: var(--ok); flex: none; margin-top: 2px; }
 .pf li.no { color: var(--text2); }
 .pf .x { width: 18px; flex: none; text-align: center; color: var(--err); font-weight: 700; }
-.addon-line { font-size: 13px; font-weight: 600; color: var(--primary-ink); }
 .pick { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border); cursor: pointer; font-weight: 500; font-size: 14px; position: relative; }
 .pick input { width: 18px; height: 18px; accent-color: var(--primary); }
-.pcard.chosen .pick { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-ink); font-weight: 600; }
 .pick:has(input:focus-visible) { box-shadow: var(--focus); }
 .btn.full { width: 100%; }
 .btn.lg { min-height: 52px; font-size: 16px; justify-self: start; padding: 0 32px; }
-.addon { display: grid; gap: 2px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
-.addon small { color: var(--text2); padding-left: 30px; }
 .tscroll { overflow-x: visible; }
 .ctab { width: 100%; border-collapse: collapse; font-size: 13px; }
-@media (max-width: 640px) {
-  .ctab { table-layout: fixed; font-size: 11.5px; }
-  .ctab th, .ctab td { padding: 8px 4px; overflow-wrap: break-word; }
-  .ctab thead th:first-child { width: 38%; }
-  .ctab thead th { font-size: 10.5px; overflow-wrap: normal; padding-inline: 2px; letter-spacing: -.01em; }
-  .ctab svg { width: 15px; height: 15px; }
-}
 .ctab th, .ctab td { padding: 10px 14px; border-top: 1px solid var(--border); text-align: center; vertical-align: middle; }
 .ctab thead th { border-top: 0; background: var(--primary-soft); font-weight: 600; }
 .ctab th[scope="row"] { text-align: left; font-weight: 500; }
 .ctab .on { background: color-mix(in srgb, var(--primary) 7%, transparent); }
 .ctab svg { width: 18px; height: 18px; display: inline-block; vertical-align: middle; }
-.cy { color: var(--ok-ink); }
-.cn { color: var(--err); font-weight: 700; }
-.cu { color: var(--text2); }
-.ctab small { font-size: 11.5px; color: var(--text2); }
+.cy, .cn { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.cy { color: #fff; background: #2F8A5F; }
+.cn { color: #fff; background: #C24A3A; }
+.cy svg, .cn svg { width: 16px !important; height: 16px !important; stroke-width: 2.6; }
+.cval { font-weight: 600; color: var(--text); }
+.ctab tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.ctab thead th { position: sticky; top: 0; z-index: 2; }
+.pcard.has-trial { border-color: var(--gold); }
 .pad { padding: 8px 14px 12px; }
 .summary { display: grid; gap: 18px; padding-top: 10px; }
-.ssec { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
 .srow { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 1.5fr) auto; gap: 8px; align-items: baseline; font-size: 13.5px; padding: 6px 0; border-top: 1px solid var(--border); }
 .srow span { color: var(--text2); }
 .srow b { font-weight: 500; overflow-wrap: anywhere; }
@@ -278,4 +267,3 @@
   .srow { grid-template-columns: 1fr auto; }
   .srow span { grid-column: 1 / -1; font-size: 12px; }
 }
-:root:not([data-theme="dark"]) .pcard.chosen { --text2: #4F3A2D; --ok: #26654D; }

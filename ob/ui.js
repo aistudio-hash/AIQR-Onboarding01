@@ -123,6 +123,22 @@
   };
 
 
+  // ---------- popup sheet: a larger centred modal on desktop, a bottom sheet on phones (CSS). Focus returns to the opener on close. ----------
+  // opts: { cls, label (text for aria-label) or labelledby (id), opener (element to refocus), onClose }
+  U.sheet = function (content, opts) {
+    opts = opts || {};
+    var opener = opts.opener || document.activeElement;
+    var d = h('dialog', { class: 'sheet ' + (opts.cls || ''), 'aria-labelledby': opts.labelledby || null, 'aria-label': opts.label || null });
+    var x = h('button', { class: 'ibtn sheet-x', type: 'button', 'aria-label': t('nav.close'), on: { click: function () { d.close(); } } }, U.icon('close'));
+    d.append(h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }), x, h('div', { class: 'sheet-b' }, content));
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('close', function () { d.remove(); if (opts.onClose) opts.onClose(); if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true }); });
+    document.body.appendChild(d); d.showModal();
+    var f = d.querySelector('[autofocus]') || d.querySelector('h2'); if (f) { if (!f.hasAttribute('tabindex') && f.tagName === 'H2') f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+    d.replace = function (c) { d.querySelector('.sheet-b').replaceChildren(c); var g = d.querySelector('.sheet-b h2'); if (g) { g.setAttribute('tabindex', '-1'); g.focus({ preventScroll: true }); } };
+    return d;
+  };
+
   // ---------- step player: captions + dots + play/pause for short educational sequences ----------
   // prefix: i18n key prefix ('loc.step.' -> 'loc.step.1'..), durs: ms per step, onStep(i) paints the scene
   U.player = function (prefix, n, durs, onStep, vars) {
