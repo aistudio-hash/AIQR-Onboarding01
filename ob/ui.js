@@ -12,7 +12,11 @@
     play: 'M7 4l13 8-13 8z', pause: 'M7 5v14M17 5v14', redo: 'M20 5v5h-5M20 10A8 8 0 1 0 18 17', send: 'M4 12l16-8-6 16-3-7z',
     star: 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
     globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', heart: 'M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z',
-    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-3 0-5-1-4-3s4 0 4 3zm0 0c3 0 5-1 4-3s-4 0-4 3z', x: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4'
+    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-3 0-5-1-4-3s4 0 4 3zm0 0c3 0 5-1 4-3s-4 0-4 3z', x: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+    camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
+    doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+    vol: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', mute: 'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6',
+    full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', fullx: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5', demo: 'M4 5h16v11H4zM9 20h6M12 16v4M10 8.5v4l3.5-2z'
   };
   U.icon = function (n, cls) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: cls }, h('path', { d: P[n], ns: 1 })); };
 
@@ -39,7 +43,7 @@
   // radio group: opts = [[value, labelText]]
   U.choice = function (o) {
     var g = 'g' + (++uid), id = g + 'e', cur = A.state[o.name];
-    var box = h('fieldset', { class: 'grp', 'data-f': o.name, 'aria-describedby': id }, h('legend', null, t(o.label)),
+    var box = h('fieldset', { class: 'grp', 'data-f': o.name, 'aria-describedby': id }, h('legend', null, t(o.label), o.opt ? h('span', { class: 'opt' }, ' (' + t('opt.optional') + ')') : null),
       h('div', { class: 'seg' }, o.opts.map(function (x) {
         var i = h('input', { type: 'radio', name: g, value: x[0] }); i.checked = cur === x[0];
         i.addEventListener('change', function () { var p = {}; p[o.name] = x[0]; A.set(p); if (o.onChange) o.onChange(x[0]); });
@@ -174,6 +178,7 @@
     var n = document.getElementById('toast'); if (!n) return;
     n.textContent = msg; n.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.remove('show'); }, 3200);
   };
+  U.toast.hide = function () { var n = document.getElementById('toast'); if (n) n.classList.remove('show'); clearTimeout(toastT); };
   U.count = function (el, to, dur, fmt) { // number count-up; jumps straight to the value when motion is reduced
     fmt = fmt || function (n) { return Math.round(n).toLocaleString('en-IN'); };
     if (A.reduced() || !dur) { el.textContent = fmt(to); return; }

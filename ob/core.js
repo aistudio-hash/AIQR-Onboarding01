@@ -47,6 +47,8 @@
     return Object.assign(v, extra || {});
   };
   A.ti = function (key, extra) { if (/^b[123]$/.test(key)) return A.t('v3.ap.' + apptKey() + '.' + key.slice(1)); return A.t('i.' + (A.state.cat || 'other') + '.' + key, A.vars(extra)); };
+  // +91XXXXXXXXXX -> +91 XXXXX XXXXX for display; other numbers are shown as given
+  A.fmtPhone = function (p) { var m = /^\+91(\d{5})(\d{5})$/.exec(String(p || '')); return m ? '+91 ' + m[1] + ' ' + m[2] : String(p || ''); };
   A.inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
 
   // ---------- state ----------
@@ -56,7 +58,7 @@
     pbSeen: [], sol: 'a', solOpen: '', solTab: '', plan: 'basic', flow: 'trial', trialState: '', trialAt: '', trialRef: '', reqKind: '', reqPlan: '',
     // page 5, the onboarding form (answers only: never documents, passwords, OTPs or API tokens)
     refCode: '', address: '', maps: '', ig: '', fb: '', links: '', noSocial: false, waNum: '', waSame: false, site: '', noSite: false,
-    apiStatus: '', docsLater: true
+    apiStatus: '', docsLater: true, docs: {}, docsReq: [], reqId: '', reqKey: ''
   };
   // A draft saved by the nine-chapter version keeps the answers that still exist (category, business name, city, language, theme, the
   // owner's phone as the contact phone) and lands on the matching page of the six-page journey. Everything else is dropped.

@@ -23,6 +23,15 @@
   // a social profile: a link, or an @handle / plain handle
   function isHandle(v) { var x = String(v || '').trim(); return isUrl(x) || /^@?[A-Za-z0-9._]{2,40}$/.test(x); }
 
+  var API = ['yes', 'no', 'unsure'];
+  // Documents marked required by the confirmed upload set-up (s.docsReq, filled in by the form from A.config.upload) must be uploaded,
+  // unless the customer chose to provide them later. With uploads switched off, docsReq is empty and nothing is required.
+  function missingDocs(s) {
+    var req = Array.isArray(s.docsReq) ? s.docsReq : [], up = s.docs || {};
+    if (!req.length || s.docsLater) return [];
+    return req.filter(function (id) { return !(up[id] && up[id].id); });
+  }
+
   // Errors for one page, as { fieldName: messageKey }. Optional fields only error when they are filled in wrongly.
   function errors(s, page) {
     var e = {};
@@ -48,7 +57,8 @@
       }
       if (!s.waSame && has(s.waNum) && !parsePhone(s.waNum)) e.waNum = 'v.phone';
       if (!s.noSite && has(s.site) && !isUrl(s.site)) e.site = 'v.url';
-      if (['yes', 'no', 'unsure'].indexOf(s.apiStatus) === -1) e.apiStatus = 'v.apiStatus';
+      if (has(s.apiStatus) && API.indexOf(s.apiStatus) === -1) e.apiStatus = 'v.apiStatus'; // optional: answer only where it applies
+      var miss = missingDocs(s); if (miss.length) e.docs = 'v.docs';
       if (!s.consent) e.consent = 'v.consent';
     }
     return e;
@@ -59,7 +69,7 @@
     var e1 = errors(s, 1), e5 = errors(s, 5);
     return [
       ['cat', 1, !!s.cat && !e1.catOther], ['name', 1, !e1.name],
-      ['contact', 5, !e5.custName], ['phone', 5, !e5.custPhone], ['address', 5, !e5.address], ['api', 5, !e5.apiStatus], ['consent', 5, !e5.consent]
+      ['contact', 5, !e5.custName], ['phone', 5, !e5.custPhone], ['address', 5, !e5.address], ['consent', 5, !e5.consent]
     ].map(function (x) { return { id: x[0], page: x[1], ok: !!x[2] }; });
   }
   function completion(s) {
@@ -68,6 +78,39 @@
     return Math.round(c.filter(function (x) { return x.ok; }).length / all.length * 100);
   }
 
-  var api = { errors: errors, checklist: checklist, completion: completion, parsePhone: parsePhone, isUrl: isUrl, isHandle: isHandle };
+  // The activation request: one validated body for the Basic free trial and for Basic, Startup and Enterprise subscriptions.
+  // opts: { plans: ['basic', 'startup', 'enterprise'], trialPlan: 'basic', trialDays: 15, prices: { basic: 5000, ... }, requestId, consentText }
+  // Returns { errors, body }: body is null when anything required is missing or the plan does not fit the kind of request.
+  function request(s, kind, planId, opts) {
+    opts = opts || {};
+    var e = errors(s, 5), plans = opts.plans || [], trim = function (v) { return String(v || '').trim(); };
+    if (kind !== 'trial' && kind !== 'subscribe') e.kind = 'v.kind';
+    if (plans.indexOf(planId) === -1) e.plan = 'v.plan';
+    if (kind === 'trial' && planId !== opts.trialPlan) e.plan = 'v.plan'; // a free trial is only ever the trial plan (Basic)
+    if (!opts.requestId) e.requestId = 'v.request';
+    if (Object.keys(e).length) return { errors: e, body: null };
+    var phone = parsePhone(s.custPhone), docs = s.docs || {};
+    var body = {
+      requestId: opts.requestId, kind: kind === 'trial' ? 'trial' : 'subscription', source: 'aiqr-onboarding', lang: s.lang || 'en',
+      plan: kind === 'trial' ? { id: planId, trialDays: opts.trialDays } : { id: planId, billing: 'annual', priceINR: (opts.prices || {})[planId] },
+      customer: { name: trim(s.custName), phone: phone },
+      business: { name: L.cleanShopName(s.name), category: s.cat, categoryOther: s.cat === 'other' ? trim(s.catOther) : '', address: trim(s.address), mapsUrl: trim(s.maps) },
+      digital: {
+        social: s.noSocial ? { none: true } : { instagram: trim(s.ig), facebook: trim(s.fb), other: trim(s.links) ? trim(s.links).split(/[\s,]+/) : [] },
+        whatsapp: s.waSame ? { sameAsPhone: true, number: phone } : { sameAsPhone: false, number: parsePhone(s.waNum) || '' },
+        website: s.noSite ? '' : trim(s.site), noWebsite: !!s.noSite
+      },
+      whatsappApi: {
+        status: s.apiStatus || '', documentsLater: !!s.docsLater || !(s.docsReq && s.docsReq.length) && !Object.keys(docs).length,
+        documents: s.docsLater ? [] : Object.keys(docs).filter(function (k) { return docs[k] && docs[k].id; }).map(function (k) { return { type: k, id: docs[k].id, name: docs[k].name, size: docs[k].size, mime: docs[k].mime }; })
+      },
+      referralCode: trim(s.refCode),
+      consent: { given: true, text: opts.consentText || '' },
+      submittedAt: new Date().toISOString()
+    };
+    return { errors: {}, body: body };
+  }
+
+  var api = { errors: errors, checklist: checklist, completion: completion, parsePhone: parsePhone, isUrl: isUrl, isHandle: isHandle, missingDocs: missingDocs, request: request };
   if (typeof module !== 'undefined') module.exports = api; else root.AIQR.rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);

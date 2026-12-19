@@ -40,12 +40,19 @@ test('page 1 validation: name and category required, customer name and phone opt
 });
 
 test('page 5 onboarding form: required and optional fields', () => {
-  const ok = { custName: 'Priya', custPhone: '9876543210', name: 'Sharma Jewellers', cat: 'jewellery', address: '12 MG Road, Kothrud, Pune 411038', apiStatus: 'no', consent: true };
-  assert.deepStrictEqual(R.errors(ok, 5), {});
+  const ok = { custName: 'Priya', custPhone: '9876543210', name: 'Sharma Jewellers', cat: 'jewellery', address: '12 MG Road, Kothrud, Pune 411038', consent: true };
+  assert.deepStrictEqual(R.errors(ok, 5), {}, 'only name, phone, business, category, address and consent are required');
+  assert.ok(R.errors({ ...ok, name: '' }, 5).name);
+  assert.ok(R.errors({ ...ok, cat: '' }, 5).cat);
   assert.ok(R.errors({ ...ok, custName: 'P' }, 5).custName);
   assert.ok(R.errors({ ...ok, custPhone: '' }, 5).custPhone);
   assert.ok(R.errors({ ...ok, address: 'Pune' }, 5).address);
-  assert.ok(R.errors({ ...ok, apiStatus: '' }, 5).apiStatus);
+  assert.deepStrictEqual(R.errors({ ...ok, apiStatus: 'yes' }, 5), {}, 'WhatsApp API status is optional');
+  assert.ok(R.errors({ ...ok, apiStatus: 'maybe' }, 5).apiStatus, 'but must be a real option when given');
+  // documents: required only when the confirmed upload set-up marks one as required, and never when the customer provides them later
+  assert.ok(R.errors({ ...ok, docsReq: ['gst'], docsLater: false, docs: {} }, 5).docs);
+  assert.deepStrictEqual(R.errors({ ...ok, docsReq: ['gst'], docsLater: true }, 5), {});
+  assert.deepStrictEqual(R.errors({ ...ok, docsReq: ['gst'], docsLater: false, docs: { gst: { id: 'f_1', name: 'gst.pdf' } } }, 5), {});
   assert.ok(R.errors({ ...ok, consent: false }, 5).consent);
   // optional fields are only checked when filled in
   assert.deepStrictEqual(R.errors({ ...ok, maps: 'https://maps.app.goo.gl/abc123', ig: '@sharmajewellers', fb: 'facebook.com/sharma', site: 'www.sharma.in', waNum: '98765 43210', refCode: 'AMW-102' }, 5), {});
@@ -60,8 +67,28 @@ test('page 5 onboarding form: required and optional fields', () => {
   for (const k of Object.keys(R.errors({}, 5))) assert.ok(!/doc|pass|otp|token|key/i.test(k), k);
 });
 
+test('activation request: separate trial and subscription workflows with the correct plan', () => {
+  const s = { custName: 'Priya', custPhone: '98765 43210', name: 'Sharma Jewellers', cat: 'jewellery', address: '12 MG Road, Kothrud, Pune 411038', consent: true, waSame: true, lang: 'en' };
+  const o = { plans: P.PLANS.map(p => p.id), trialPlan: P.TRIAL_PLAN, trialDays: P.trialDays(), prices: { basic: 5000, startup: 10000, enterprise: 25000 }, requestId: 'r-1' };
+  const tr = R.request(s, 'trial', 'basic', o);
+  assert.deepStrictEqual(tr.errors, {});
+  assert.strictEqual(tr.body.kind, 'trial'); assert.deepStrictEqual(tr.body.plan, { id: 'basic', trialDays: 15 });
+  assert.strictEqual(tr.body.customer.phone, '+919876543210');
+  assert.deepStrictEqual(tr.body.digital.whatsapp, { sameAsPhone: true, number: '+919876543210' });
+  assert.strictEqual(tr.body.requestId, 'r-1');
+  for (const [id, price] of [['basic', 5000], ['startup', 10000], ['enterprise', 25000]]) {
+    const sb = R.request(s, 'subscribe', id, o);
+    assert.deepStrictEqual(sb.body.plan, { id, billing: 'annual', priceINR: price }); assert.strictEqual(sb.body.kind, 'subscription');
+  }
+  assert.ok(R.request(s, 'trial', 'startup', o).errors.plan, 'a free trial is only ever Basic');
+  assert.ok(R.request(s, 'subscribe', 'gold', o).errors.plan, 'unknown plans are refused');
+  assert.ok(R.request(s, 'subscribe', 'basic', { ...o, requestId: '' }).errors.requestId, 'every request carries an id for duplicate protection');
+  assert.strictEqual(R.request({ ...s, consent: false }, 'trial', 'basic', o).body, null, 'nothing is sent without consent');
+  assert.ok(!/password|otp|token/i.test(JSON.stringify(tr.body)), 'the request carries no secrets');
+});
+
 test('profile completion counts only the pages reached', () => {
-  const full = { name: 'Sharma', cat: 'jewellery', custName: 'Priya', custPhone: '9876543210', address: '12 MG Road, Pune 411038', apiStatus: 'unsure', consent: true };
+  const full = { name: 'Sharma', cat: 'jewellery', custName: 'Priya', custPhone: '9876543210', address: '12 MG Road, Pune 411038', consent: true };
   assert.ok(R.completion({ ...full, maxSlide: 1 }) < 100);
   assert.strictEqual(R.completion({ ...full, maxSlide: 5 }), 100);
   assert.ok(R.completion({ ...full, consent: false, maxSlide: 5 }) < 100);

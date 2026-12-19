@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const WS = (process.env.WS || '320,360,375,390,412,430,768,1024,1280,1440').split(',').map(Number);
 const THS = (process.env.THS || 'light,dark').split(','), LANGS = (process.env.LANGS || 'en,hi,mr,hing,mren').split(',');
 const CAT = process.env.CAT || 'jewellery';
-const VIEWS = [[1, 0], [2, 0, 'pop'], [3, 0], ...'abcdefg'.split('').map(k => [3, 0, 'sol', k]), [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [6, 0]];
+const VIEWS = [[1, 0], [2, 0, 'pop'], [3, 0], ...'abcdefg'.split('').map(k => [3, 0, 'sol', k]), [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [6, 0], [4, 0, 'sup']];
 (async () => {
   const b = await chromium.launch(); let n = 0; const probs = [];
   for (const W of WS) for (const TH of THS) for (const LG of LANGS) {
@@ -16,6 +16,7 @@ const VIEWS = [[1, 0], [2, 0, 'pop'], [3, 0], ...'abcdefg'.split('').map(k => [3
       await p.waitForTimeout(s === 6 || kind === 'sol' ? 1100 : 600);
       await p.evaluate(() => { const w = document.querySelector('.welcome'); if (w) w.remove(); });
       if (kind === 'pop') { await p.click('.pb5 .pb-b'); await p.waitForTimeout(500); }
+      if (kind === 'sup') { await p.evaluate(() => AIQR.openSupport()); await p.waitForTimeout(400); }
       const r = await p.evaluate(() => {
         const out = [], vw = innerWidth;
         if (document.documentElement.scrollWidth > vw + 1) out.push('page overflow ' + (document.documentElement.scrollWidth - vw));
@@ -29,7 +30,7 @@ const VIEWS = [[1, 0], [2, 0, 'pop'], [3, 0], ...'abcdefg'.split('').map(k => [3
         document.querySelectorAll('.f5 input.inp, .f5 textarea.inp, .f5 .combo-in').forEach(e => { if (parseFloat(getComputedStyle(e).fontSize) < 16) out.push('input <16px'); });
         return out;
       });
-      const tag = `${W} ${TH} ${LG} p${s}.${act}${k ? '-' + k : ''}${kind === 'pop' ? '-pop' : ''}`;
+      const tag = `${W} ${TH} ${LG} p${s}.${act}${k ? '-' + k : ''}${kind === 'pop' || kind === 'sup' ? '-' + kind : ''}`;
       [...new Set(r)].forEach(x => probs.push(tag + ': ' + x)); errs.forEach(x => probs.push(tag + ': ' + x)); errs = []; n++;
     }
     await ctx.close();

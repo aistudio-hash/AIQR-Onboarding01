@@ -63,7 +63,6 @@
   .chip { min-height: 44px; font-size: 14px; padding: 0 14px; }
   .check { min-height: 48px; align-items: center; gap: 12px; font-size: 14.5px; }
   .check input { width: 24px; height: 24px; margin: 0; }
-  details.ex summary { min-height: 48px; font-size: 14.5px; }
   .btn { min-height: 48px; }
   .btn.sm { min-height: 44px; }
   .btn.text { min-height: 44px; }
@@ -94,8 +93,6 @@
   .j-ctl { max-width: 100%; }
   .web-demo, .agent-demo { width: 100%; }
   /* ---------- ROI: assumptions first, then results; a pinned summary with three plan pills; big, easy sliders ---------- */
-  .lr { font-size: 14px; padding: 5px 0; gap: 10px; }
-  .lr dt { flex: 1; }
   /* ---------- plans: stacked cards, the recommended one stands out, nothing hidden; comparison table becomes cards ---------- */
   .plans { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .pcard .price b { font-size: 30px; }
@@ -168,7 +165,6 @@
   .bkx-nav { min-width: 44px; min-height: 44px; }
   .bkx-day { min-height: 44px; }
   .loc-stage .phone, .loc-stage .phone.sm { --pw: min(176px, 46vw); }
-  .tg { font-size: 12px; }
   .url, .w-tag, .w-btn, .w-btn.sm, .browser.site .bar .url, .bkx-title, .dur { font-size: 12px; }
   .badge { font-size: 12px; }
 }

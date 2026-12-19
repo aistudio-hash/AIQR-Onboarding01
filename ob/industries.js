@@ -3,7 +3,7 @@
 (function (root) {
   function I(id, aliases, extra) { return Object.assign({ id: id, sf: id, aliases: aliases }, extra || {}); }
   var LIST = [
-    I('jewellery', ['jewel', 'gold', 'diamond', 'ornament', 'sona', 'zever', 'ज्वेल', 'सोन', 'गहन', 'सराफ'], { photo: 'img/jewellery-1080.jpg' }),
+    I('jewellery', ['jewel', 'gold', 'diamond', 'ornament', 'sona', 'zever', 'ज्वेल', 'सोन', 'गहन', 'सराफ']),
     I('salon', ['salon', 'parlour', 'parlor', 'beauty', 'barber', 'hair', 'makeup', 'spa', 'सैलून', 'पार्लर', 'ब्यूटी']),
     I('cafe', ['cafe', 'café', 'coffee', 'tea', 'कैफ', 'कॅफे', 'चाय']),
     I('restaurant', ['restaurant', 'hotel', 'dhaba', 'food', 'kitchen', 'biryani', 'pizza', 'tiffin', 'रेस्टोरेंट', 'रेस्टॉरंट', 'ढाबा', 'होटल', 'हॉटेल']),

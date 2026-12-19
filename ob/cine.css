@@ -105,8 +105,6 @@
 .l-form .ln { font-size: var(--t-h1); font-weight: 600; letter-spacing: -.01em; }
 .l-form .live { padding: 0; }
 .l-form .live .sf { width: min(100%, 520px, 100cqh); margin-inline: auto; }
-.reveal-fld { opacity: 0; transform: translateY(14px); max-height: 0; overflow: hidden; transition: opacity .5s ease, transform .55s var(--ease), max-height .6s var(--ease); }
-.reveal-fld.in { opacity: 1; transform: none; max-height: 320px; overflow: visible; }
 .fields { display: grid; gap: 16px; }
 /* ---------- chapter 3: story, then one composed scene (map tile, phone, route, shop), then the address ---------- */
 .loc-stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 340px); justify-content: center; align-items: end; gap: clamp(8px, 2vw, 28px); width: min(100%, 600px); max-height: 100cqh; padding: clamp(12px, 2vh, 22px) clamp(12px, 2vw, 24px); border-radius: 22px; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); overflow: hidden; isolation: isolate;

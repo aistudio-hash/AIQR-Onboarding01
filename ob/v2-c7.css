@@ -52,7 +52,6 @@
 }
 /* on mobile the stage stacks: the pane takes the full column (a size-contained live box would otherwise shrink to nothing) */
 @media (max-width: 899px) {
-  .ch-7 .live.scroll { align-self: stretch; container-type: normal; padding-bottom: 0; }
 }
 /* laptop height (1366x768): keep the whole pane inside the stage without internal scrolling */
 @media (min-width: 900px) and (max-height: 820px) {

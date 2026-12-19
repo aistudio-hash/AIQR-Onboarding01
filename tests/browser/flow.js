@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const W = +(process.env.W || 1280), H = W < 900 ? 844 : 800, TH = process.env.TH || 'light', LG = process.env.LANG2 || 'en', OUT = process.env.OUT || 'shots';
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: process.env.RM ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
@@ -44,6 +44,11 @@ const W = +(process.env.W || 1280), H = W < 900 ? 844 : 800, TH = process.env.TH
   }
   await p.click('#next'); await p.waitForTimeout(600); await skip();
   // page 4
+  console.log('video:', await p.$eval('.vid', e => e.innerText.replace(/\n+/g, ' | ')), '| autoplay els:', await p.$$eval('video[autoplay]', a => a.length));
+  await p.click('.team .btn'); await p.waitForSelector('dialog.sup-sheet'); await p.waitForTimeout(300);
+  console.log('support:', await p.$eval('dialog.sup-sheet', d => d.innerText.replace(/\n+/g, ' | ')), '| disabled:', await p.$$eval('.sup-o:disabled', a => a.length));
+  await shot('sup'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  console.log('focus back on team button:', await p.evaluate(() => document.activeElement.closest('.team') !== null));
   console.log('rows:', await p.$$eval('.ctab tbody tr', r => r.length), 'trial buttons:', await p.$$eval('[data-trial]', a => a.map(x => x.dataset.trial).join(',')), 'subs:', await p.$$eval('[data-sub]', a => a.length));
   console.log('trial row:', await p.$$eval('.ctab tbody tr:nth-child(2) td', a => a.map(x => x.innerText || x.querySelector('[aria-label]').getAttribute('aria-label')).join(' / ')));
   await shot('p4'); await ovf('p4');
@@ -61,8 +66,10 @@ const W = +(process.env.W || 1280), H = W < 900 ? 844 : 800, TH = process.env.TH
   await p.fill('textarea[name=address]', '12 MG Road, Kothrud, Pune 411038'); await shot('p5b'); await ovf('p5b');
   await p.click('#next'); await p.waitForTimeout(600); await skip();
   await p.check('input[name=waSame]'); await p.check('input[name=noSite]'); await shot('p5c'); await ovf('p5c');
+  console.log('wa same:', await p.$eval('.f5-same', e => e.innerText), '| wa input hidden:', await p.$eval('[data-f=waNum]', e => e.hidden));
   await p.click('#next'); await p.waitForTimeout(600); await skip();
-  await p.click('.seg label:nth-child(2)'); await shot('p5d'); await ovf('p5d');
+  await shot('p5d'); await ovf('p5d'); // WhatsApp API status is optional: continue without answering
+  console.log('api optional, docs:', await p.$eval('.f5-docs', e => e.className + ' | ' + e.innerText.replace(/\n+/g, ' ').slice(0, 80)));
   await p.click('#next'); await p.waitForTimeout(600); await skip();
   await p.check('input[name=consent]'); await shot('p5e'); await ovf('p5e');
   console.log('send cta:', await p.$eval('#next', e => e.innerText));
@@ -71,7 +78,7 @@ const W = +(process.env.W || 1280), H = W < 900 ? 844 : 800, TH = process.env.TH
   console.log('p6 modal:', await p.$eval('dialog.tm', d => d.innerText.replace(/\n+/g, ' | ').slice(0, 400)));
   await shot('p6'); await ovf('p6');
   console.log('state:', await p.evaluate(() => JSON.stringify({ k: AIQR.state.reqKind, p: AIQR.state.reqPlan, s: AIQR.state.trialState })));
-  console.log('queued:', await p.evaluate(() => JSON.parse(localStorage.getItem('aiqr_pending') || '[]').map(x => x.kind + ':' + x.choice + ':' + x.address).join(',')));
+  console.log('queued:', await p.evaluate(() => JSON.parse(localStorage.getItem('aiqr_pending') || '[]').map(x => x.kind + ':' + x.plan.id + ':' + x.business.address + ':' + x.digital.whatsapp.number + ':' + (x.requestId || '').length).join(',')));
   // Close modal, header trial is gone on page 6; go back to 4 and use header trial
   await p.keyboard.press('Escape');
   await p.evaluate(() => AIQR.go(2)); await p.waitForTimeout(500);

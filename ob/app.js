@@ -1,4 +1,4 @@
-// App shell: header, footer, navigation, language, theme, save and resume, sales assistance.
+// App shell: header, footer, navigation, language, theme, save and resume. Support menu: ob/support.js.
 (function () {
   var A = window.AIQR, h = A.h, U = A.ui, R = A.rules, doc = document.documentElement;
   var root, view, current = null;
@@ -97,6 +97,7 @@
     if (info.fields) errs = Object.keys(errs).filter(function (k) { return info.fields.indexOf(k) !== -1; }).reduce(function (o, k) { o[k] = errs[k]; return o; }, {});
     else if (c && c.act < c.acts - 1) errs = {};
     if (Object.keys(errs).length) { U.showErrors(view, errs, true); U.toast(A.t('toast.fix')); return; }
+    U.toast.hide(); // a fixed form should not keep showing "please fix" on the next step
     if (c && c.act < c.acts - 1) { c.goAct(c.act + 1); refreshFooter(); return; }
     if (info.onNext) { info.onNext(); return; }
     A.go(n + 1);
@@ -123,35 +124,8 @@
     var d = U.drawer('sv.title', body);
   }
 
-  // ---------- sales assistance ----------
-  A.rep = null; // set by a referral integration: { name, phone }
-  function openAssist() {
-    var t = A.t, cfg = A.config.assist, s = A.state, d, form;
-    function card(icon, title, sub, on, disabled) {
-      return h('button', { class: 'opt-card', type: 'button', disabled: disabled, on: { click: on } }, U.icon(icon), h('span', null, title, h('small', null, sub)));
-    }
-    var waLink = cfg.whatsapp ? 'https://wa.me/' + String(cfg.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(t('as.waText')) : '';
-    form = h('div', { class: 'subform', hidden: true },
-      h('div', { class: 'fld' }, h('label', { for: 'cbn' }, t('f.yourName')), h('input', { class: 'inp', id: 'cbn', value: s.name ? '' : '' })),
-      h('div', { class: 'fld' }, h('label', { for: 'cbp' }, t('f.phone')), h('input', { class: 'inp', id: 'cbp', type: 'tel', inputmode: 'tel', value: s.wa || '' })),
-      cfg.callbackUrl ? h('button', { class: 'btn pri', type: 'button', on: { click: sendCallback } }, t('as.callback')) : h('p', { class: 'note warn' }, t('as.noCallback')));
-    function sendCallback() {
-      var rec = { type: 'callback', name: d.querySelector('#cbn').value, phone: d.querySelector('#cbp').value, shop: s.name, slide: s.slide, at: new Date().toISOString() };
-      fetch(cfg.callbackUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(rec) })
-        .then(function () { U.toast(t('as.sent')); d.close(); }, function () { U.toast(t('act.fail')); });
-    }
-    var rep = A.rep ? h('div', { class: 'note' }, h('b', null, t('as.rep.name') + ': '), A.rep.name, A.rep.phone ? h('div', null, h('a', { href: 'tel:' + A.rep.phone }, A.rep.phone)) : null)
-      : h('p', { class: 'hint' }, s.ref ? t('as.off') : t('as.rep.none'));
-    d = U.drawer('as.title', [
-      card('phone', t('as.callback'), '', function () { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('input').focus(); }),
-      form,
-      card('chat', t('as.wa'), waLink ? '' : t('as.off'), function () { window.open(waLink, '_blank', 'noopener'); }, !waLink),
-      card('user', t('as.rep'), '', function () { rep.hidden = !rep.hidden; }),
-      rep,
-      h('p', { class: 'hint' }, t('as.back'))
-    ]);
-  }
-  A.openAssist = openAssist;
+  // sales assistance lives in ob/support.js (one compact support menu)
+  function openAssist() { A.openSupport(); }
 
   // ---------- welcome back ----------
   function welcome(d) {

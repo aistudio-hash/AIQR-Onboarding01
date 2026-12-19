@@ -1,13 +1,14 @@
 // Page 5: one onboarding form for every Subscribe and every Start Free Trial button. A free trial always means the Basic plan
 // (15 days); Subscribe keeps the paid plan that was chosen. Five short steps, each an act of the stage, so Back / Continue move
 // between them and the values stay in the draft: A personal, B business, C digital, D WhatsApp API setup, E review and send.
-// Documents: no upload, consent or storage contract has been supplied, so nothing is uploaded unless A.config.upload is set up.
+// Required: name, phone, business name, category, address, consent. Optional: referral code, Maps link, social links, website,
+// WhatsApp API status, and documents (required only when the confirmed upload set-up marks one as required; ob/upload.js).
+// Answers from chapter 1 (name, phone, business, category) are already filled in; nothing is asked twice.
 // Nothing here asks for passwords, OTPs or API tokens, and no payment is taken.
 (function () {
   var A = window.AIQR, h = A.h, t = A.t, U = A.ui, P = A.pricing, R = A.rules;
   var STEPS = ['a', 'b', 'c', 'd', 'e'];
-  var FIELDS = [['custName', 'custPhone', 'refCode'], ['name', 'cat', 'catOther', 'address', 'maps'], ['ig', 'fb', 'links', 'waNum', 'site'], ['apiStatus'], ['consent']];
-  A.docFiles = A.docFiles || {}; // chosen files live in memory only (never in the draft); sent only through a configured upload endpoint
+  var FIELDS = [['custName', 'custPhone', 'refCode'], ['name', 'cat', 'catOther', 'address', 'maps'], ['ig', 'fb', 'links', 'waNum', 'site'], ['apiStatus', 'docs'], ['consent']];
 
   function plan() { var s = A.state; return s.flow === 'trial' ? P.byId(P.TRIAL_PLAN) : (P.byId(s.plan) || P.byId(P.TRIAL_PLAN)); }
   function isTrial() { return A.state.flow === 'trial'; }
@@ -26,7 +27,7 @@
       })));
   }
   function section(step, body) {
-    return h('section', { class: 'f5-card', 'aria-labelledby': 'f5T' }, h('h2', { id: 'f5T' }, h('span', { class: 'f5-n' }, t('f5.step', { n: step + 1, total: STEPS.length })), t('f5.s.' + STEPS[step] + '.t')), body);
+    return h('section', { class: 'f5-card', 'aria-labelledby': 'f5T' }, h('h2', { id: 'f5T' }, h('span', { class: 'sr' }, t('f5.step', { n: step + 1, total: STEPS.length }) + ': '), t('f5.s.' + STEPS[step] + '.t')), body);
   }
   function wrap(ctx, step, body) {
     ctx.live.classList.add('scroll');
@@ -65,46 +66,30 @@
         U.field({ name: 'fb', label: 'f5.fb', ph: 'f5.fbPh', mode: 'url', max: 200, opt: true }),
         U.field({ name: 'links', label: 'f5.links', ph: 'f5.linksPh', mode: 'url', max: 400, opt: true, hint: 'f5.linksHint' }));
       var wa = U.field({ name: 'waNum', label: 'f5.wa', ph: 'n1.custPhonePh', type: 'tel', mode: 'tel', auto: 'tel', max: 20, opt: true });
+      var same = h('p', { class: 'f5-same', role: 'status' });
       var site = U.field({ name: 'site', label: 'f5.site', ph: 'f5.sitePh', type: 'url', mode: 'url', max: 200, opt: true });
       function sync() {
         social.hidden = !!A.state.noSocial; site.hidden = !!A.state.noSite;
-        wa.input.disabled = !!A.state.waSame; if (A.state.waSame) wa.input.value = A.state.custPhone || '';
-        else if (wa.input.value === (A.state.custPhone || '') && !A.state.waNum) wa.input.value = '';
+        wa.hidden = !!A.state.waSame; same.hidden = !A.state.waSame;
+        same.textContent = A.state.waSame ? t('f5.waUses', { phone: A.fmtPhone(R.parsePhone(A.state.custPhone) || A.state.custPhone || '') }) : '';
       }
       wrap(ctx, 2, h('div', { class: 'f5-stack' },
         h('fieldset', { class: 'f5-set' }, h('legend', null, t('f5.socialT')), toggle('noSocial', 'f5.noSocial', sync), social),
-        h('fieldset', { class: 'f5-set' }, h('legend', null, t('f5.waT')), toggle('waSame', 'f5.waSame', sync), wa),
+        h('fieldset', { class: 'f5-set' }, h('legend', null, t('f5.waT')), toggle('waSame', 'f5.waSame', sync), same, wa),
         h('fieldset', { class: 'f5-set' }, h('legend', null, t('f5.siteT')), toggle('noSite', 'f5.noSite', sync), site)));
       sync();
     }, 300);
     return { cta: 'nav.continue', fields: FIELDS[2] };
   }
   // ---------- D WhatsApp API setup ----------
-  function docsBlock() {
-    var up = A.config.upload || {}, p = plan();
-    var docs = (up.docs || []).filter(function (d) { return !d.plans || d.plans.indexOf(p.id) !== -1; });
-    if (!up.url || !docs.length) { // no approved upload, consent or storage contract: say so, and keep everything for later
-      if (!A.state.docsLater) A.set({ docsLater: true }, true);
-      return h('div', { class: 'f5-docs pending', role: 'note' }, U.icon('save'), h('div', null, h('b', null, t('f5.docs.pendingT')), h('p', null, t('f5.docs.pending'))));
-    }
-    var list = h('div', { class: 'f5-doclist' }, docs.map(function (d) {
-      var id = 'doc-' + d.id, inp = h('input', { type: 'file', id: id, accept: d.accept || 'image/*,application/pdf', 'aria-describedby': id + 'h' });
-      var name = h('span', { class: 'f5-file' }, A.docFiles[d.id] ? A.docFiles[d.id].name : '');
-      inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; var max = (up.maxMB || 5) * 1048576; if (f && f.size > max) { inp.value = ''; U.toast(t('f5.docs.big', { n: up.maxMB || 5 })); return; } if (f) A.docFiles[d.id] = f; else delete A.docFiles[d.id]; name.textContent = f ? f.name : ''; });
-      return h('div', { class: 'fld' }, h('label', { for: id }, d.label && (d.label[A.state.lang] || d.label.en) || d.id), inp, name, h('p', { class: 'hint', id: id + 'h' }, t('f5.docs.types')));
-    }));
-    var later = toggle('docsLater', 'f5.docs.later', function (v) { list.hidden = v; });
-    list.hidden = !!A.state.docsLater;
-    return h('div', { class: 'f5-docs' }, h('p', { class: 'hint' }, up.consentText ? (up.consentText[A.state.lang] || up.consentText.en) : t('f5.docs.secure')), up.allowLater === false ? null : later, list);
-  }
   function actD(ctx, tl) {
     tl.line('n5.head', 'solve').run(function () {
       var p = plan();
       wrap(ctx, 3, h('div', { class: 'f5-stack' },
         h('p', { class: 'f5-lead' }, t('f5.api.lead', { n: p.whatsappMessages.toLocaleString('en-IN') })),
-        U.choice({ name: 'apiStatus', label: 'f5.api.q', opts: [['yes', t('f5.api.yes')], ['no', t('f5.api.no')], ['unsure', t('f5.api.unsure')]] }),
+        U.choice({ name: 'apiStatus', label: 'f5.api.q', opt: true, opts: [['yes', t('f5.api.yes')], ['no', t('f5.api.no')], ['unsure', t('f5.api.unsure')]] }),
         p.metaVerificationAssistance ? h('p', { class: 'hint' }, t('f5.api.meta')) : h('p', { class: 'hint' }, t('f5.api.metaNo')),
-        docsBlock(),
+        U.docs(p.id),
         h('p', { class: 'f5-safe' }, U.icon('user'), t('f5.never'))));
     }, 300);
     return { cta: 'nav.continue', fields: FIELDS[3] };
@@ -112,22 +97,25 @@
   // ---------- E review and send ----------
   function actE(ctx, tl) {
     var s = A.state, ctl = A.stage.ctl;
-    function row(label, value) { return h('div', { class: 'srow' }, h('span', null, t(label)), h('b', null, value || t('f5.none'))); }
+    // required answers always show; optional ones only when given, so the review is not a list of "Not given"
+    function row(label, value, opt) { return opt && !value ? null : h('div', { class: 'srow' }, h('span', null, t(label)), h('b', null, value || t('f5.none'))); }
     function block(step, rows) {
+      rows = rows.filter(Boolean); if (!rows.length) rows = [h('p', { class: 'hint' }, t('f5.nothing'))];
       return h('section', { class: 'f5-rv' }, h('div', { class: 'f5-rvh' }, h('h3', null, t('f5.s.' + STEPS[step] + '.t')),
         h('button', { class: 'btn text', type: 'button', 'aria-label': t('nav.edit') + ': ' + t('f5.s.' + STEPS[step] + '.t'), on: { click: function () { ctl.goAct(step); } } }, t('nav.edit'))), rows);
     }
     var cat = s.cat === 'other' && s.catOther ? s.catOther : s.cat ? t('i.' + s.cat + '.name') : '';
     var sent = function () { var st = A.state.trialState; return (st === 'received' || st === 'sent' || st === 'active') && A.state.reqKind === A.state.flow && A.state.reqPlan === plan().id; };
     tl.line('n5.head', 'solve').run(function () {
-      var docs = A.config.upload && A.config.upload.url && !A.state.docsLater ? Object.keys(A.docFiles).length + ' ' + t('f5.docs.files') : t('f5.docs.laterV');
+      var up = Object.keys(A.state.docs || {}).filter(function (k) { return A.state.docs[k] && A.state.docs[k].id; });
+      var docs = !A.ui.docsEnabled(plan().id) || A.state.docsLater || !up.length ? t('f5.docs.laterV') : t('f5.docs.n', { n: up.length });
       wrap(ctx, 4, h('div', { class: 'f5-stack' },
         h('div', { class: 'f5-rvplan' }, h('span', null, t('n5.plan')), h('b', null, A.reqLabel())),
-        block(0, [row('f5.custName', s.custName), row('f5.custPhone', R.parsePhone(s.custPhone) || s.custPhone), row('f5.ref', s.refCode)]),
-        block(1, [row('f.name', s.name), row('f.cat', cat), row('f5.address', s.address), row('f5.maps', s.maps)]),
-        block(2, [row('f5.ig', s.noSocial ? t('f5.noneYet') : s.ig), row('f5.fb', s.noSocial ? t('f5.noneYet') : s.fb), row('f5.links', s.noSocial ? t('f5.noneYet') : s.links),
-          row('f5.wa', s.waSame ? t('f5.waSameV') : s.waNum), row('f5.site', s.noSite ? t('f5.noneYet') : s.site)]),
-        block(3, [row('f5.api.q', s.apiStatus ? t('f5.api.' + s.apiStatus) : ''), row('f5.docs.t', docs)]),
+        block(0, [row('f5.custName', s.custName), row('f5.custPhone', A.fmtPhone(R.parsePhone(s.custPhone) || s.custPhone)), row('f5.ref', s.refCode, 1)]),
+        block(1, [row('f.name', s.name), row('f.cat', cat), row('f5.address', s.address), row('f5.maps', s.maps, 1)]),
+        block(2, [s.noSocial ? row('f5.socialT', t('f5.noneYet')) : null, row('f5.ig', s.noSocial ? '' : s.ig, 1), row('f5.fb', s.noSocial ? '' : s.fb, 1), row('f5.links', s.noSocial ? '' : s.links, 1),
+          row('f5.wa', s.waSame ? t('f5.waSameV') : s.waNum && A.fmtPhone(R.parsePhone(s.waNum) || s.waNum), 1), row('f5.site', s.noSite ? t('f5.noneYet') : s.site, 1)]),
+        block(3, [row('f5.api.q', s.apiStatus ? t('f5.api.' + s.apiStatus) : '', 1), row('f5.docs.t', docs)]),
         U.check({ name: 'consent', label: isTrial() ? 'f5.consent.trial' : 'f5.consent.sub' }),
         h('p', { class: 'hint' }, t('n5.privacy')),
         sent() ? h('p', { class: 'note', role: 'status' }, t('n5.already')) : null,
@@ -138,7 +126,10 @@
       if (bad.length) { U.toast(t('toast.fix')); ctl.goAct(bad[0]); setTimeout(function () { U.showErrors(ctx.root, errs, true); }, 50); return; }
       if (sent()) { A.go(6); return; } // already sent: never a second request
       if (A.lead.busy()) return;
-      A.lead.submit(A.state.flow === 'trial' ? 'trial' : 'subscribe', plan().id); A.go(6);
+      var kind = A.state.flow === 'trial' ? 'trial' : 'subscribe', b = document.getElementById('next');
+      if (!A.lead.build(kind, plan().id).body) { U.toast(t('toast.fix')); return; }
+      if (b) { b.disabled = true; b.setAttribute('aria-busy', 'true'); b.firstChild.textContent = t('f5.sending'); }
+      A.lead.submit(kind, plan().id); A.go(6); // the finish page follows the request: sending, then the real outcome
     } };
   }
 
