@@ -19,6 +19,9 @@ Sources: git history (confirmed), this account's session records and summaries (
 - **Not verified:** real iPhone Safari / Android Chrome devices; native-speaker review of Hindi and Marathi copy; any real backend (none configured).
 - **Assumptions to confirm (user):** required sign-up fields (name, phone, business name, category, address, WhatsApp API status, consent); the documents list for WhatsApp API setup (none is shown until provided); `story.html` legacy page still uses the old root `config.js` plans and was not changed.
 
+- **Artifact:** new private Artifact "Amuwa AIQR: client onboarding" created from commit `914199f` files (146 files: index.html, config.js, logic.js, ob/** without tests, images used by the site). Slug `53c1b291-4a17-4f91-bed2-1015703f2863`, version `1797681058-8002`, owner-only. In the Artifact frame, the summary download, phone/email links and network sends are blocked by the sandbox, so requests show the honest "saved on this device" state there.
+- **GitHub:** committed locally as `914199f` on `feat/nine-slide-onboarding`; push refused (this account has no access to the repository). A git bundle and patch were prepared so the commit can be pushed once access is given. Not force-pushed; nothing pushed anywhere else.
+
 ## 2026-12-19 (previous account)
 - **Confirmed (commit 410b064, pushed):** complete six-page redesign from the user's `AIQR_Complete_Redesign` brief. New `ob/p1.js` to `p6.js`, `ob/d-*.js` demos, `ob/lead.js` honest request states, `ob/rules.js`, `ob/industries.js` (16 categories), owner images for 13 keys with phone crops, car wash category, 205 new i18n keys then 471 unused keys pruned (885 per language), 202 unused CSS selectors pruned, accessibility fixes (heading order, contrast, landmarks), rewritten `ONBOARDING.md` and `README.md`.
 - **Confirmed:** removed obsolete files: `ob/c1`-`c9.js`, `film.*`, `calc.js`, `v2.css`, `v3.css`, `v2-c8.css`, old `owner.js`, `img/film/*` (8), `img/v3/*` (13).
