@@ -31,7 +31,7 @@
     return h('header', { class: 'top' },
       logo(),
       h('div', { class: 'tools' },
-        h('div', { class: 'pc', role: 'img', 'aria-label': t('hdr.profileAria', { n: pct }), id: 'pc' }, ring(pct), h('b', null, t('hdr.profile', { n: pct }))),
+        h('div', { class: 'pc', role: 'img', 'aria-label': t('hdr.profileAria', { n: pct }), id: 'pc' }, ring(pct), h('b', null, t('hdr.profile', { n: pct })), h('b', { class: 'pn', 'aria-hidden': 'true' }, pct + '%')),
         sel,
         h('button', { class: 'ibtn', type: 'button', 'aria-pressed': dark, 'aria-label': dark ? t('hdr.toLight') : t('hdr.toDark'), title: dark ? t('hdr.toLight') : t('hdr.toDark'), on: { click: function () { A.set({ theme: dark ? 'light' : 'dark' }); applyTheme(); renderChrome(); rerender(true); } } }, U.icon(dark ? 'sun' : 'moon')),
         h('button', { class: 'ibtn assistbtn', type: 'button', 'aria-label': t('hdr.assist'), title: t('hdr.assist'), on: { click: openAssist } }, U.icon('help'))),
@@ -41,12 +41,13 @@
     var s = A.state, t = A.t, n = s.slide, last = n === A.config.total, c = current, info = (c && c.info) || {}, playing = c && c.playing();
     var cta = info.cta || 'nav.continue';
     var backShown = n > 1 || (c && c.act > 0);
-    return h('footer', { class: 'ftr' },
-      backShown ? h('button', { class: 'btn ghost', type: 'button', on: { click: function () { A.back(); } } }, U.icon('back'), h('span', { class: 'lbl' }, t('nav.back'))) : h('span'),
+    return h('div', { class: 'ftr' + (playing ? ' playing' : ''), role: 'navigation', 'aria-label': t('hdr.progress') },
+      backShown ? h('button', { class: 'btn ghost', type: 'button', 'aria-label': t('nav.back'), on: { click: function () { A.back(); } } }, U.icon('back'), h('span', { class: 'lbl' }, t('nav.back'))) : h('span'),
       h('div', { class: 'mid' },
         playing ? h('button', { class: 'btn text', type: 'button', id: 'skipbtn', on: { click: function () { if (current) current.skip(); } } }, U.icon('fwd'), h('span', { class: 'lbl' }, t('nav.skipAnim'))) : null,
-        h('button', { class: 'btn text savebtn', type: 'button', on: { click: openSave } }, U.icon('bookmark'), h('span', { class: 'lbl' }, t('nav.save')))),
-      last && c && c.act >= c.acts - 1 ? h('span') : h('button', { class: 'btn pri', type: 'button', id: 'next', on: { click: function () { A.next(); } } }, t(cta), U.icon('fwd')));
+        h('button', { class: 'btn text savebtn', type: 'button', 'aria-label': t('nav.save'), on: { click: openSave } }, U.icon('bookmark'), h('span', { class: 'lbl' }, t('nav.save')), h('span', { class: 'lbl-s', 'aria-hidden': 'true' }, t('nav.saveShort'))),
+        h('button', { class: 'btn text helpbtn', type: 'button', 'aria-label': t('hdr.assist'), on: { click: openAssist } }, U.icon('help'), h('span', { class: 'lbl-s', 'aria-hidden': 'true' }, t('nav.helpShort')))),
+      (last && c && c.act >= c.acts - 1) || info.hideNext ? h('span') : h('button', { class: 'btn pri', type: 'button', id: 'next', on: { click: function () { A.next(); } } }, t(cta), U.icon('fwd')));
   }
   function renderChrome() {
     var oldH = root.querySelector('.top'), oldF = root.querySelector('.ftr'), nh = header(), nf = footer();
@@ -56,7 +57,7 @@
   function refreshProfile() {
     var pc = document.getElementById('pc'); if (!pc) return;
     var pct = R.completion(A.state), t = A.t;
-    pc.setAttribute('aria-label', t('hdr.profileAria', { n: pct })); pc.querySelector('b').textContent = t('hdr.profile', { n: pct });
+    pc.setAttribute('aria-label', t('hdr.profileAria', { n: pct })); pc.querySelector('b').textContent = t('hdr.profile', { n: pct }); var pn = pc.querySelector('.pn'); if (pn) pn.textContent = pct + '%';
     pc.querySelector('.fg').setAttribute('stroke-dashoffset', (2 * Math.PI * 11 * (1 - pct / 100)).toFixed(2));
   }
 
@@ -67,8 +68,6 @@
     current = A.stage.mount(view, n, { act: act, instant: instant, onAct: refreshFooter, onReady: refreshFooter });
     if (current.act !== A.state.act) A.set({ act: current.act }, true);
     view.scrollTop = 0; var ch = view.querySelector('.ch'); if (ch) ch.scrollTop = 0;
-    // warm only the next chapter's first scene, nothing else
-    var nx = A.nextScene && A.nextScene(n + 1); if (nx) { var su = A.assets.scene(nx); if (su.kind === 'photo') A.assets.preload([su.url]); }
     refreshFooter();
   }
   function rerender(instant) { if (current) { current.rerender(instant); refreshFooter(); } }
@@ -87,6 +86,7 @@
     else if (c && c.act < c.acts - 1) errs = {};
     if (Object.keys(errs).length) { U.showErrors(view, errs, true); U.toast(A.t('toast.fix')); return; }
     if (c && c.act < c.acts - 1) { c.goAct(c.act + 1); refreshFooter(); return; }
+    if (info.onNext) { info.onNext(); return; }
     A.go(n + 1);
   };
   A.revalidate = function () { // after an edit, clear errors that no longer apply

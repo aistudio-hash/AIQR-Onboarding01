@@ -7,7 +7,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sign.json')).sort
   map[key] = {};
   for (const th of ['light', 'dark']) {
     const s = j[th]; if (!s || ![s.x, s.y, s.w, s.h].every(Number.isFinite)) throw new Error(key + ' ' + th + ': bad sign rect');
-    if (!fs.existsSync(path.join(dir, key + '-' + th + '.svg'))) throw new Error(key + ' ' + th + ': missing svg');
+    if (th === 'dark' && key !== 'jewellery' && !fs.existsSync(path.join(dir, key + '-' + th + '.svg'))) throw new Error(key + ' ' + th + ': missing svg');
     map[key][th] = { x: s.x, y: s.y, w: s.w, h: s.h, color: s.color, weight: s.weight || 700 };
   }
 }

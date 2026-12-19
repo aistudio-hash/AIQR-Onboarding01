@@ -5,14 +5,15 @@
 
   // "Walked *out*." -> words, with *keyword* emphasis. Returns a line element; reveal by adding .on
   function lineEl(text, kind) {
-    var p = h('p', { class: 'ln k-' + (kind || 'plain') }), i = 0, em = false;
+    var p = h('p', { class: 'ln k-' + (kind || 'plain') }), i = 0, em = false, glued = false;
     String(text).split('*').forEach(function (seg, si) {
       em = si % 2 === 1;
       seg.split(/(\s+)/).forEach(function (w) {
         if (!w) return;
-        if (/^\s+$/.test(w)) { p.appendChild(document.createTextNode(' ')); return; }
+        if (/^\s+$/.test(w)) { p.appendChild(document.createTextNode(' ')); glued = false; return; }
+        if (glued) p.appendChild(document.createTextNode('\u2060')); // a word touching its neighbour (*find*.) never wraps onto a line of its own
         var inner = h('span', { class: 'wd' + (em ? ' kw' : ''), style: { '--i': i++ } }, w);
-        p.appendChild(h('span', { class: 'wm' }, inner));
+        p.appendChild(h('span', { class: 'wm' }, inner)); glued = true;
       });
     });
     return p;

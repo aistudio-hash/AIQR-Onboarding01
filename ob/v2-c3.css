@@ -8,13 +8,12 @@
 .loc-status { display: inline-flex; align-items: center; gap: 8px; min-height: 1.5em; font-size: var(--t-help); font-weight: 500; color: var(--problem); text-align: center; }
 .loc-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .loc-status.ok { color: var(--ok-ink); }
-.loc-stage .arrive-note { display: none; }
-
 /* the map inside the phone (the phone screen stays light in both themes) */
 .lp .map { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--ph-line); display: block; }
 .map .land { fill: var(--ph-soft); }
 .map .blk { fill: color-mix(in srgb, var(--ph-line) 55%, var(--ph-soft)); }
-.map .park { fill: #D7DFC3; } .map .water { fill: #CCDDE0; }
+.map .park { fill: #D7DFC3; }
+.map .water { fill: #CCDDE0; }
 .map .roads path { stroke: var(--ph-bg); stroke-width: 9; fill: none; }
 .map .rt { fill: none; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .map .rt.lost { stroke: #8F7F70; stroke-dasharray: 5 4.5; }
@@ -22,18 +21,23 @@
 .map .rt.ok { stroke: var(--ph-acc); stroke-width: 4.2; stroke-dasharray: 1; }
 .map .mk-p { stroke: #fff; stroke-width: 10; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; stroke-linejoin: round; }
 .map .hl { fill: none; stroke: #8F7F70; stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0; }
-.map .qm { opacity: 0; } .map .qm circle { fill: #fff; stroke: #8F7F70; stroke-width: 1.4; } .map .qm path { fill: none; stroke: #5b4a3d; stroke-width: 1.6; stroke-linecap: round; }
-.map .qm.bad circle { stroke: var(--problem); } .map .qm.bad path { stroke: var(--problem); }
-.map .dest path { fill: #8F7F70; transition: fill .6s; } .map .dest circle { fill: #fff; }
+.map .qm { opacity: 0; }
+.map .qm circle { fill: #fff; stroke: #8F7F70; stroke-width: 1.4; }
+.map .qm path { fill: none; stroke: #5b4a3d; stroke-width: 1.6; stroke-linecap: round; }
+.map .qm.bad circle { stroke: var(--problem); }
+.map .qm.bad path { stroke: var(--problem); }
+.map .dest path { fill: #8F7F70; transition: fill .6s; }
+.map .dest circle { fill: #fff; }
 .loc-stage.found .map .dest path { fill: #BA5947; }
 .map .you .dot { fill: #2B2119; stroke: #fff; stroke-width: 2; }
 .map .you .ring { fill: var(--ph-acc); opacity: .2; transform-box: fill-box; transform-origin: center; }
 .map .you.seek .ring { animation: loc-seek 1.6s ease-out infinite; }
 @keyframes loc-seek { from { transform: scale(.6); opacity: .45; } to { transform: scale(1.7); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .map .you.seek .ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .map .you.seek .ring { animation: none; }
+}
 .lp .pbtn { background: var(--ph-acc); color: #fff; }
 .lp .ph-addr { color: var(--ph-ink); }
-
 @media (max-width: 899px) {
   .loc-stage { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; padding: 4px 0 8px; }
   .loc-stage .phone { --pw: min(236px, 62vw); }

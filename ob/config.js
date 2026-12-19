@@ -2,7 +2,7 @@
 (function () {
   var A = (window.AIQR = window.AIQR || {});
   A.config = {
-    total: 9,
+    total: 6,
     logo: 'img/brand/amuwa-logo.png',   // original approved Amuwa logo and mark (fetched from the reference site assets)
     approvedJewellery: true,       // use the approved jewellery shopfront photo (sign replaced by live text) instead of the SVG fallback
     assist: { whatsapp: '', phone: '', callbackUrl: '' },  // approved contact number / callback endpoint, e.g. whatsapp: '91XXXXXXXXXX'
@@ -10,6 +10,10 @@
     // Plan activation re-uses the existing lead workflow: CONFIG.saveUrl in config.js (same POST + local queue as story.html).
     draftKey: 'aiqr_ob_v1',
     // illustrative demo values, all editable here
-    demo: { bill: 150, pct: 10, code: 'WELCOME10' }
+    demo: { bill: 150, pct: 10, code: 'WELCOME10' },
+    // Official feature video (a hosted MP4/WebM or a YouTube/Vimeo embed URL). Empty = the page shows "Feature video coming soon".
+    featureVideo: '',
+    // Backend that confirms a trial request and returns { ok: true, ref? }. Empty = requests are saved on this device only (CONFIG.saveUrl is a no-cors lead sink that cannot confirm).
+    trialUrl: ''
   };
 })();

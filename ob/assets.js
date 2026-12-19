@@ -3,32 +3,9 @@
 (function () {
   var A = window.AIQR, BASE = 'img/';
 
-  // Story scenes are photographs (no illustrated people). A photo scene is an existing still; 'shopfront' is the owner's own
-  // storefront at night, drawn live. Focal x/y in % say where the subject sits;
-  var SCENE_KEYS = ['social-scroll', 'closed-shop', 'late-night-enquiry', 'online-discovery', 'missed-call', 'navigation', 'end-of-day'];
-  var SCENE = {
-    // phone scenes: the supplied light/dark photograph pair; a live HTML screen is laid over the phone's display (see PHONE)
-    'social-scroll': { kind: 'phone', phone: 'social' },
-    'online-discovery': { kind: 'phone', phone: 'search' },
-    'late-night-enquiry': { kind: 'phone', phone: 'social' },
-    'missed-call': { url: 'v3/appointment/neutral-business.webp', fx: 72, fy: 52, appt: true }, // photo chosen per category in scene()
-    'closed-shop': { kind: 'shopfront', fx: 66, fy: 55 },
-    'navigation': { kind: 'shopfront', fx: 66, fy: 55, open: true },
-    'end-of-day': { url: 'film/06-customer-returns.webp', fx: 70, fy: 52 }
-  };
-
-  // Phone photographs (1672x941). scr = the display rectangle in % of the image [x, y, w, h]; rad = corner radius in % of the display width;
-  // rot = tilt in degrees. ix/iy = the image point that is pinned to cx/cy % of the stage, zoom enlarges the 16:9 cover box (>= 1).
-  var PHONE = {
-    search: {
-      light: { url: 'v3/phones/search-phone-light.webp', scr: [54.5, 3.0, 26.1, 92.3], rad: 12, rot: 0, ix: 67.5, iy: 50, cx: 67, cy: 50, zoom: 1 },
-      dark: { url: 'v3/phones/search-phone-dark.webp', scr: [55.9, 2.3, 24.8, 92.8], rad: 9, rot: 0, ix: 68, iy: 50, cx: 67, cy: 50, zoom: 1 }
-    },
-    social: {
-      light: { url: 'v3/phones/social-phone-light.webp', scr: [50.96, 21.3, 12.9, 52.1], rad: 8, rot: 0, ix: 57.5, iy: 47, cx: 62, cy: 46, zoom: 1.12 },
-      dark: { url: 'v3/phones/social-phone-dark.webp', scr: [42.3, 20.2, 14.1, 54.7], rad: 8, rot: 0, ix: 49, iy: 47, cx: 62, cy: 46, zoom: 1.12 }
-    }
-  };
+  // Story scene: the owner photograph (img/owners). Focal x/y in % say where the subject sits.
+  var SCENE_KEYS = ['owner'];
+  var SCENE = { 'owner': { fx: 50, fy: 45, owner: true } }; // the owner photograph for the selected category, chosen in scene()
 
   // Storefront art. `sf` on each industry (ob/industries.js) names the file. The pack has one shop-front architecture
   // with industry-specific window props; that is documented, not hidden. Fitness has no art of its own and uses 'other'.
@@ -44,12 +21,8 @@
     sceneKeys: SCENE_KEYS,
     scene: function (key) {
       var m = SCENE[key] || { fx: 60, fy: 55 };
-      if (m.appt) m = Object.assign({}, m, { url: 'v3/appointment/' + A.industries.apptKey(A.state.cat) + '.webp' }); // daylight photograph for the owner's category; neutral when none fits, never salon
-      if (m.kind === 'phone') {
-        var th = theme(), pp = PHONE[m.phone][th];
-        return { key: key, kind: 'phone', phone: m.phone, ph: pp, url: BASE + pp.url, urls: ['light', 'dark'].map(function (k) { return BASE + PHONE[m.phone][k].url; }), night: false, open: false, fx: pp.cx, fy: pp.cy, w: 1672, h: 941 };
-      }
-      return { key: key, url: m.url ? BASE + m.url : 'shopfront:' + key + ':' + theme(), kind: m.kind || 'photo', night: !!m.night, appt: !!m.appt, open: !!m.open, fx: m.fx, fy: m.fy, w: 1600, h: 900 };
+      if (m.owner) { var ok = A.industries.ownerKey(A.state.cat), mob = window.matchMedia && matchMedia('(max-width: 899px)').matches; return { key: key, url: BASE + 'owners/' + ok + (mob ? '-m' : '') + '.webp', kind: 'photo', owner: ok, night: false, open: false, fx: m.fx, fy: m.fy, w: 1672, h: 941 }; }
+      return { key: key, url: '', kind: 'photo', night: false, open: false, fx: m.fx, fy: m.fy, w: 1672, h: 941 };
     },
     // storefront for an industry id. Jewellery uses the supplied standard storefront cut-out; every other industry has its own illustrated
     // shopfront (img/art/storefronts/<key>-<theme>.svg) with the blank signboard rectangle and text colour listed in ob/sfmap.js.

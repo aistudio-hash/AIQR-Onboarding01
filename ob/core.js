@@ -51,14 +51,20 @@
 
   // ---------- state ----------
   var DEFAULTS = {
-    v: 1, lang: 'en', theme: '', slide: 1, maxSlide: 1, act: 0, seen: {},
-    cat: '', catOther: '', name: '', ref: '',
-    addrLine: '', area: '', city: '', stateName: '', pin: '', maps: '',
-    ig: '', fb: '', noIg: false, noFb: false, waCC: '+91', wa: '', waApi: '', metaHelp: false,
-    site: '', siteUrl: '', siteImprove: '', siteCreate: '', siteDomain: '', agent: '',
-    appt: '', apptSvc: [], apptDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'], apptFrom: '10:00', apptTo: '19:00', apptDur: 30, apptConf: 'manual',
-    roi: {}, plan: '', croco: false, confirmed: false
+    v: 2, lang: 'en', theme: '', slide: 1, maxSlide: 1, act: 0, seen: {},
+    cat: '', catOther: '', name: '', custName: '', custPhone: '', city: '', consent: false,
+    pbSeen: [], sol: 'a', solTab: '', plan: 'basic', trialState: '', trialAt: '', trialRef: ''
   };
+  // A draft saved by the nine-chapter version keeps the answers that still exist (category, business name, city, language, theme, the
+  // owner's phone as the contact phone) and lands on the matching page of the six-page journey. Everything else is dropped.
+  function migrate(d) {
+    var page = d.slide <= 1 ? 1 : d.slide === 2 ? (d.act >= 1 ? 2 : 1) : d.slide <= 8 ? 3 : 4, out = {
+      v: 2, lang: d.lang, theme: d.theme, cat: d.cat, catOther: d.catOther, name: d.name, city: d.city || '', pbSeen: d.pbSeen || [], slide: page, maxSlide: Math.min(4, Math.max(1, page)), act: 0, seen: {}
+    };
+    var ph = String(d.wa || '').replace(/\D/g, '');
+    if (/^[6-9]\d{9}$/.test(ph)) out.custPhone = '+91' + ph;
+    return out;
+  }
   var listeners = [], timer = 0, savedAt = null;
   A.defaults = function () { return JSON.parse(JSON.stringify(DEFAULTS)); };
   A.state = A.defaults();
@@ -67,7 +73,12 @@
   A.draft = {
     exists: function () { try { return !!localStorage.getItem(A.config.draftKey); } catch (e) { return false; } },
     load: function () {
-      try { var d = JSON.parse(localStorage.getItem(A.config.draftKey) || 'null'); return d && d.v === 1 ? Object.assign(A.defaults(), d) : null; } catch (e) { return null; }
+      try {
+        var d = JSON.parse(localStorage.getItem(A.config.draftKey) || 'null');
+        if (!d || (d.v !== 1 && d.v !== 2)) return null;
+        if (d.v === 1) d = migrate(d);
+        return Object.assign(A.defaults(), d);
+      } catch (e) { return null; }
     },
     save: function () { try { localStorage.setItem(A.config.draftKey, JSON.stringify(A.state)); savedAt = new Date(); return true; } catch (e) { return false; } },
     clear: function () { try { localStorage.removeItem(A.config.draftKey); } catch (e) {} savedAt = null; },

@@ -1,6 +1,5 @@
 /* Chapter 6 v2: the right side is a customer-facing Appointo booking page inside the owner's own website (browser frame, real calendar).
    Everything is sized in em from one font-size so the whole page stays visible and readable. Customer-facing surfaces use the --ph-* tokens. */
-.bkx-wrap { position: sticky; top: 4px; align-self: start; width: 100%; }
 .bkx { font-size: min(14px, calc(100cqw / 50), calc((100dvh - 190px) / 37)); width: min(100%, 50em); margin-inline: auto; display: grid; gap: .8em; justify-items: stretch; line-height: 1.4; }
 .bkx-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em .9em; font-size: .9em; min-height: 1.8em; }
 .bkx-top .note { font-size: .9em; margin: 0; flex: 1 1 100%; text-align: center; }
@@ -15,8 +14,8 @@
 :root[data-lang="hi"] .bkx-name, :root[data-lang="mr"] .bkx-name { font-family: var(--font); }
 .bkx-tag { font-size: .9em; opacity: .92; }
 .bkx-grid { display: grid; grid-template-columns: 15em minmax(0, 1fr) 11.5em; gap: 1.2em; padding: 1.1em 1.3em .9em; align-items: start; }
-.bkx-grid h4 { display: flex; align-items: center; gap: .5em; margin: 0 0 .6em; font: 600 .88em/1.3 var(--font); color: var(--ph-ink); }
-.bkx-grid h4 i { font-style: normal; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--ph-acc); color: #fff; font-size: .85em; flex: none; }
+.bkx-grid h3 { display: flex; align-items: center; gap: .5em; margin: 0 0 .6em; font: 600 .88em/1.3 var(--font); color: var(--ph-ink); }
+.bkx-grid h3 i { font-style: normal; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--ph-acc); color: #fff; font-size: .85em; flex: none; }
 .bkx-empty { font-size: .85em; color: var(--ph-mute); padding: .7em .8em; border: 1px dashed var(--ph-line); border-radius: .6em; }
 /* services */
 .bkx-svcs { display: grid; gap: .5em; }
@@ -64,11 +63,9 @@
 .bkx-sent small { font-size: .74em; color: var(--ph-mute); }
 .bkx-owner { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .7em; font-size: .8em; padding: .55em .8em; border-radius: .6em; background: var(--ph-soft); border-left: 3px solid var(--ph-acc); }
 .bkx-owner span { color: var(--ph-mute); }
-
 /* narrower stage or phone: one column, regular type size, the page simply grows */
 @media (max-width: 1239px) {
   .bkx { font-size: 14px; width: min(100%, 520px); }
-  .bkx-wrap { position: static; }
   .bkx-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2em; }
   .bkx-tt { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bkx-hero { height: 5.6em; }
@@ -78,6 +75,11 @@
   .bkx-sent .bkx-btn { grid-column: 1 / -1; }
   .bkx-title { padding-right: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .bkx-sent .okc { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bkx-sent .okc { animation: none; }
+}
 /* phone: the settings come first, the page they change sits right below them */
-@media (max-width: 899px) { .ch-6 .copycol > .dock-slot { order: 2; } .ch-6 .live { order: 3; } }
+@media (max-width: 899px) {
+  .ch-6 .copycol > .dock-slot { order: 2; }
+  .ch-6 .live { order: 3; }
+}

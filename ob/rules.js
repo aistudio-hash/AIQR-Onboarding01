@@ -1,97 +1,55 @@
-// Validation and profile completion. Pure, no DOM. Messages are i18n keys, resolved by the UI.
+// Validation and profile completion for the six-page journey. Pure, no DOM. Messages are i18n keys, resolved by the UI.
 (function (root) {
   var L = typeof module !== 'undefined' ? require('../logic.js') : root.AIQRLogic;
-
-  var STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'];
-  var CODES = ['+91', '+971', '+1', '+44', '+65', '+61', '+977', '+880'];
-  var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-
-  function host(v) {
-    var s = String(v || '').trim();
-    if (!s || /\s/.test(s)) return null;
-    try { var u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) ? u : null; } catch (e) { return null; }
-  }
-  var isUrl = function (v) { return !!host(v); };
-  var hostIs = function (v, re) { var u = host(v); return !!u && re.test(u.hostname.toLowerCase()); };
-  var isMaps = function (v) { return hostIs(v, /(^|\.)(google\.[a-z.]+|goo\.gl|g\.co)$/); };
-  var isIg = function (v) { return /^@?[A-Za-z0-9._]{1,30}$/.test(String(v || '').trim()) || hostIs(v, /(^|\.)instagram\.com$/); };
-  var isFb = function (v) { return hostIs(v, /(^|\.)(facebook\.com|fb\.com|fb\.me)$/); };
-  var isRef = function (v) { return /^[A-Za-z0-9-]{3,20}$/.test(String(v || '').trim()); };
-  var isPin = function (v) { return /^[1-9]\d{5}$/.test(String(v || '').trim()); };
-  function isPhone(cc, v) {
-    if (cc === '+91') return !!L.cleanPhone(v);
-    var d = String(v || '').replace(/[\s\-()]/g, ''); return /^\d{6,14}$/.test(d);
-  }
-  var toMin = function (hhmm) { var p = String(hhmm || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
   var has = function (v) { return String(v || '').trim().length > 0; };
 
-  // Errors for one slide, as { fieldName: messageKey }. Fields that are optional only error when filled in wrongly.
-  function errors(s, slide) {
+  // Indian numbers with or without a country code, and international numbers written with a "+". Returns "+<digits>" or null.
+  function parsePhone(v) {
+    var d = String(v || '').replace(/[\s\-().]/g, '');
+    if (!d || !/^\+?\d+$/.test(d)) return null;
+    var plus = d.charAt(0) === '+'; d = d.replace(/^\+/, '');
+    if (!plus && d.slice(0, 2) === '00') { d = d.slice(2); plus = true; }
+    if (!plus) {
+      if (/^0?[6-9]\d{9}$/.test(d)) return '+91' + d.slice(-10);
+      if (/^91[6-9]\d{9}$/.test(d)) return '+' + d;
+      return null;
+    }
+    if (d.slice(0, 2) === '91') return /^91[6-9]\d{9}$/.test(d) ? '+' + d : null;
+    return /^[1-9]\d{7,14}$/.test(d) ? '+' + d : null;
+  }
+
+  // Errors for one page, as { fieldName: messageKey }. Optional fields only error when they are filled in wrongly.
+  function errors(s, page) {
     var e = {};
-    if (slide === 2) {
+    if (page === 1) {
       if (!s.cat) e.cat = 'v.cat';
       if (s.cat === 'other' && !has(s.catOther)) e.catOther = 'v.catOther';
       if (!L.cleanShopName(s.name)) e.name = 'v.name';
-      if (has(s.ref) && !isRef(s.ref)) e.ref = 'v.ref';
+      if (has(s.custPhone) && !parsePhone(s.custPhone)) e.custPhone = 'v.phone';
     }
-    if (slide === 3) {
-      if (String(s.addrLine || '').trim().length < 5) e.addrLine = 'v.addr';
-      if (!has(s.area)) e.area = 'v.area';
-      if (!has(s.city)) e.city = 'v.city';
-      if (!has(s.stateName)) e.stateName = 'v.state';
-      if (!isPin(s.pin)) e.pin = 'v.pin';
-      if (has(s.maps) && !isMaps(s.maps)) e.maps = 'v.maps';
-    }
-    if (slide === 4) {
-      if (has(s.ig) && !s.noIg && !isIg(s.ig)) e.ig = 'v.ig';
-      if (has(s.fb) && !s.noFb && !isFb(s.fb)) e.fb = 'v.fb';
-      if (!isPhone(s.waCC, s.wa)) e.wa = 'v.phone';
-      if (!s.waApi) e.waApi = 'v.choose';
-    }
-    if (slide === 5) {
-      if (!s.site) e.site = 'v.choose';
-      if (s.site === 'yes' && !isUrl(s.siteUrl)) e.siteUrl = 'v.url';
-      if (!s.agent) e.agent = 'v.choose';
-    }
-    if (slide === 6) {
-      if (!s.appt) e.appt = 'v.choose';
-      if (s.appt === 'yes') {
-        if (!(s.apptSvc || []).length) e.apptSvc = 'v.svc';
-        if (!(s.apptDays || []).length) e.apptDays = 'v.days';
-        if (toMin(s.apptTo) <= toMin(s.apptFrom)) e.apptTo = 'v.hours';
-      }
-    }
-    if (slide === 9) {
-      if (!s.plan) e.plan = 'v.plan';
-      if (!s.confirmed) e.confirmed = 'v.confirm';
+    if (page === 5) {
+      if (String(s.custName || '').trim().length < 2) e.custName = 'v.tName';
+      if (!parsePhone(s.custPhone)) e.custPhone = 'v.phone';
+      if (String(s.city || '').trim().length < 2) e.city = 'v.city';
+      if (!s.consent) e.consent = 'v.consent';
     }
     return e;
   }
 
-  // Profile completion counts only applicable mandatory business information.
-  // Optional items (referral, Instagram, Facebook, Maps link, existing website, declining appointments) never lower it.
+  // Profile completion counts only applicable mandatory information, and only once its page has been reached.
   function checklist(s) {
-    var e = function (n, f) { return !errors(s, n)[f]; };
-    var items = [
-      ['cat', 2, !!s.cat && (s.cat !== 'other' || e(2, 'catOther'))],
-      ['name', 2, e(2, 'name')],
-      ['addr', 3, e(3, 'addrLine') && e(3, 'area')],
-      ['city', 3, e(3, 'city') && e(3, 'stateName') && e(3, 'pin')],
-      ['wa', 4, e(4, 'wa')],
-      ['api', 4, e(4, 'waApi')],
-      ['site', 5, !!s.site && (s.site !== 'yes' || e(5, 'siteUrl'))],
-      ['agent', 5, e(5, 'agent')],
-      ['appt', 6, !!s.appt && (s.appt !== 'yes' || (e(6, 'apptSvc') && e(6, 'apptDays') && e(6, 'apptTo')))]
-    ];
-    return items.map(function (x) { return { id: x[0], slide: x[1], ok: !!x[2] }; });
+    var e1 = errors(s, 1), e5 = errors(s, 5);
+    return [
+      ['cat', 1, !!s.cat && !e1.catOther], ['name', 1, !e1.name],
+      ['contact', 5, !e5.custName], ['phone', 5, !e5.custPhone], ['city', 5, !e5.city], ['consent', 5, !e5.consent]
+    ].map(function (x) { return { id: x[0], page: x[1], ok: !!x[2] }; });
   }
-  // An item only counts once its chapter has been reached (maxSlide), so a half-restored or pre-filled draft never reads 100% early.
   function completion(s) {
-    var reached = s.maxSlide == null ? 99 : s.maxSlide;
-    var c = checklist(s), ok = c.filter(function (x) { return x.ok && x.slide <= reached; }).length;
-    return Math.round(ok / c.length * 100);
+    var reached = s.maxSlide == null ? 99 : s.maxSlide, c = checklist(s).filter(function (x) { return x.page <= reached; });
+    var all = checklist(s);
+    return Math.round(c.filter(function (x) { return x.ok; }).length / all.length * 100);
   }
 
-  var api = { STATES: STATES, CODES: CODES, DAYS: DAYS, errors: errors, checklist: checklist, completion: completion, isUrl: isUrl, isMaps: isMaps, isIg: isIg, isFb: isFb, isRef: isRef, isPin: isPin, isPhone: isPhone, host: host };
+  var api = { errors: errors, checklist: checklist, completion: completion, parsePhone: parsePhone };
   if (typeof module !== 'undefined') module.exports = api; else root.AIQR.rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);
