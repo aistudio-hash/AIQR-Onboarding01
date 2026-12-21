@@ -38,7 +38,7 @@
       if (st !== 'sending') acts.append(btn(ok ? 'pri' : 'ghost', 'n6.dl', function () { download(c); }, 'save'), btn('text', 'n6.help', function () { A.openSupport(); }, 'help'), btn('sec', 'n6.done', function () { A.go(1); }));
     }
     ctx.onDestroy(A.lead.on(paint));
-    ctx.page.append(h('div', { class: 'wrap narrow dn' }, h('div', { class: 'dn-card gl' }, check, h('figure', { class: 'dn-sf' }, h('img', { src: A.assets.storefront(s.cat, 's'), alt: '', width: 560, height: 560 })), title, sub, stat, rows, h('h2', { class: 'dn-h' }, t('dn.next')), steps, acts, h('p', { class: 'hint' }, t('dn.local')))));
+    ctx.page.append(h('div', { class: 'wrap narrow dn' }, h('div', { class: 'dn-card gl' }, h('span', { class: 'mini-logo' }, h('img', { src: A.assets.mark, alt: 'Amuwa', width: 30, height: 30, decoding: 'async' })), check, h('figure', { class: 'dn-sf' }, h('img', { src: A.assets.storefront(s.cat, 's'), alt: '', width: 560, height: 560 })), title, sub, stat, rows, h('h2', { class: 'dn-h' }, t('dn.next')), steps, acts, h('p', { class: 'hint' }, t('dn.local')))));
     paint(cur());
     return { hideNext: true };
   };

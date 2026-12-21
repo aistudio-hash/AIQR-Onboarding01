@@ -6,7 +6,7 @@
 //   owner    owner photograph: img/owners/<owner>.webp (+ '-m' on phones). 'other-business' is the neutral scene.
 //   parent   true when sf / owner are borrowed from a related category until a dedicated image is supplied (listed in ASSET_NEEDS)
 //   appt     key of the booking examples 'v3.ap.<appt>.1-3' ('neutral-business' when the category has none of its own)
-//   fit      the three solution ids (ob/solutions.js) that suit this business best; every solution stays reachable
+//   fit      the three solution ids (ob/config/solutions.js) that suit this business best; every solution stays reachable
 //   core     one of the 18 core categories (the rest are the extended list)
 //   aliases  search synonyms (English, Hindi, Marathi)
 (function (root) {

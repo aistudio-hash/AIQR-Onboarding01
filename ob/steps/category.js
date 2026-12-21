@@ -13,7 +13,7 @@
         A.assets.preload([A.assets.storefront(it.id, 'l'), A.assets.owner(it.id)]);
         U.showErrors(ctx.page, {}, false);
       });
-      var el = h('label', { class: 'cat-card' }, inp, h('span', { class: 'cat-thumb' }, h('img', { src: A.assets.storefront(it.id, 's'), alt: '', loading: 'lazy', decoding: 'async', width: 560, height: 560 })), h('span', { class: 'cat-nm' }, nameOf(it.id)), h('span', { class: 'cat-tick', 'aria-hidden': 'true' }, U.icon('check')));
+      var el = h('label', { class: 'cat-card' }, inp, h('span', { class: 'cat-thumb' }, h('img', { src: A.assets.storefront(it.id, 't'), alt: '', loading: 'lazy', decoding: 'async', width: 560, height: 560 })), h('span', { class: 'cat-nm' }, nameOf(it.id)), h('span', { class: 'cat-tick', 'aria-hidden': 'true' }, U.icon('check')));
       cards[it.id] = el; return el;
     }
     var coreGrid = h('div', { class: 'cat-grid' }, I.LIST.filter(function (i) { return i.core; }).map(card));

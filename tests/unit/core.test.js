@@ -125,7 +125,7 @@ test('every industry resolves to storefront art (light, dark, small) and owner s
   const img = (f) => path.join(__dirname, '../../img/' + f);
   for (const i of I.LIST) {
     const k = I.storefrontKey(i.id);
-    for (const f of ['-light.webp', '-dark.webp', '-light-s.webp', '-dark-s.webp']) assert.ok(fs.existsSync(img('storefronts/' + k + f)), i.id + ' storefront ' + k + f);
+    for (const f of ['-light.webp', '-dark.webp', '-light-s.webp', '-dark-s.webp', '-light-t.webp', '-dark-t.webp']) assert.ok(fs.existsSync(img('storefronts/' + k + f)), i.id + ' storefront ' + k + f);
     assert.ok(fs.existsSync(img('owners/' + I.ownerKey(i.id) + '.webp')) && fs.existsSync(img('owners/' + I.ownerKey(i.id) + '-m.webp')), 'owner photo for ' + i.id);
     assert.strictEqual(I.fit(i.id).length, 3, 'three best-fit solutions for ' + i.id);
   }

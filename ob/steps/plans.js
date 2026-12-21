@@ -35,7 +35,7 @@
     });
     var head = h('tr', null, h('th', { scope: 'col' }, t('cmp.feature')), P.PLANS.map(function (p) { return h('th', { scope: 'col' }, t('plan.' + p.id + '.name')); }));
     ctx.page.append(h('div', { class: 'wrap' },
-      h('header', { class: 'sh center' }, h('p', { class: 'kick' }, t('st.7')), h('h1', null, t('pl.h1')), h('p', { class: 'lede' }, t('plans.lede'))),
+      h('header', { class: 'sh center' }, h('span', { class: 'mini-logo' }, h('img', { src: A.assets.mark, alt: 'Amuwa', width: 30, height: 30, decoding: 'async' })), h('p', { class: 'kick' }, t('st.7')), h('h1', null, t('pl.h1')), h('p', { class: 'lede' }, t('plans.lede'))),
       h('div', { class: 'plans' }, cards),
       h('div', { class: 'plan-video' }, U.video()),
       h('section', { class: 'team gl' }, h('div', null, h('h2', null, t('n4.team.t')), h('p', null, t('n4.team.d'))), h('button', { class: 'btn sec', type: 'button', on: { click: function () { A.openSupport(); } } }, U.icon('help'), t('n4.team.cta'))),

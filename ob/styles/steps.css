@@ -206,3 +206,7 @@
 .dn-h { font-size: 16px; margin-top: 6px; } .dn-steps { display: grid; gap: 8px; text-align: left; counter-reset: s; width: 100%; } .dn-steps li { counter-increment: s; display: flex; gap: 12px; font-size: 14px; } .dn-steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--graphite); font-size: 12px; font-weight: 700; }
 .dn-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .page, .dn-check .c, .dn-check .k, .dn-rows dt, .dn-rows dd { animation: none; } .dn-check .c, .dn-check .k { stroke-dashoffset: 0; } .dn-check .ring { display: none; } }
+
+/* the approved Amuwa mark on plans and completion, on its own white chip like in the header */
+.mini-logo { display: inline-grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 10px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line), var(--shadow); overflow: hidden; } .mini-logo img { width: 30px; height: 30px; object-fit: contain; }
+.dn-card > .mini-logo { display: grid; }
