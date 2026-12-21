@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const R = require('./rules.js');
-const P = require('./pricing.js');
-const I = require('./industries.js');
+const R = require('../../ob/config/rules.js');
+const P = require('../../ob/config/pricing.js');
+const I = require('../../ob/config/industries.js');
 const fs = require('fs'), path = require('path');
 
 const near = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
@@ -128,7 +128,7 @@ test('car wash is a first-class category with its own owner photo, storefront an
 });
 
 test('no page, plan or copy promises a result', () => {
-  const en = (global.window = { AIQR: {} }, require('./lang/en.js'), window.AIQR.strings.en);
+  const en = (global.window = { AIQR: {} }, require('../../ob/lang/en.js'), window.AIQR.strings.en);
   const banned = /guarantee[ds]? (?:rank|result|revenue|verification|citation)|will rank|100% (?:safe|sure)|assured (?:growth|sales)/i;
   for (const [k, v] of Object.entries(en)) assert.ok(!banned.test(v), k + ': ' + v);
 });

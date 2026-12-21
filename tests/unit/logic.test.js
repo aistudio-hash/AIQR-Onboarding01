@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const L = require('./logic.js');
+const L = require('../../logic.js');
 
 test('cleanShopName', () => {
   assert.strictEqual(L.cleanShopName('  Shree   Jewellers '), 'Shree Jewellers');
