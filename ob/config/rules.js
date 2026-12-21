@@ -1,6 +1,6 @@
 // Validation and profile completion for the six-page journey. Pure, no DOM. Messages are i18n keys, resolved by the UI.
 (function (root) {
-  var L = typeof module !== 'undefined' ? require('../logic.js') : root.AIQRLogic;
+  var L = typeof module !== 'undefined' ? require('../../logic.js') : root.AIQRLogic;
   var has = function (v) { return String(v || '').trim().length > 0; };
 
   // Indian numbers with or without a country code, and international numbers written with a "+". Returns "+<digits>" or null.
@@ -33,7 +33,12 @@
   }
 
   // Errors for one page, as { fieldName: messageKey }. Optional fields only error when they are filled in wrongly.
+  // Pages: 1 = business basics (category, name, phone), 2 = category step, 3 = business setup step, 5 or 8 = the onboarding form (step 8).
+  function pick(e, keys) { return keys.reduce(function (o, k) { if (e[k]) o[k] = e[k]; return o; }, {}); }
   function errors(s, page) {
+    if (page === 2) return pick(errors(s, 1), ['cat', 'catOther']);
+    if (page === 3) return pick(errors(s, 1), ['name', 'custPhone']);
+    if (page === 8) page = 5;
     var e = {};
     if (page === 1) {
       if (!s.cat) e.cat = 'v.cat';
@@ -68,14 +73,13 @@
   function checklist(s) {
     var e1 = errors(s, 1), e5 = errors(s, 5);
     return [
-      ['cat', 1, !!s.cat && !e1.catOther], ['name', 1, !e1.name],
-      ['contact', 5, !e5.custName], ['phone', 5, !e5.custPhone], ['address', 5, !e5.address], ['consent', 5, !e5.consent]
+      ['cat', 2, !!s.cat && !e1.catOther], ['name', 3, !e1.name],
+      ['contact', 8, !e5.custName], ['phone', 8, !e5.custPhone], ['address', 8, !e5.address], ['consent', 8, !e5.consent]
     ].map(function (x) { return { id: x[0], page: x[1], ok: !!x[2] }; });
   }
   function completion(s) {
-    var reached = s.maxSlide == null ? 99 : s.maxSlide, c = checklist(s).filter(function (x) { return x.page <= reached; });
     var all = checklist(s);
-    return Math.round(c.filter(function (x) { return x.ok; }).length / all.length * 100);
+    return Math.round(all.filter(function (x) { return x.ok; }).length / all.length * 100);
   }
 
   // The activation request: one validated body for the Basic free trial and for Basic, Startup and Enterprise subscriptions.

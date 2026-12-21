@@ -3,28 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#F2E7D9">
-<title>Amuwa AIQR: your business, in six steps</title>
-<meta name="claude:search" content="A six-page client onboarding journey for Amuwa AIQR: tell us your business, see the problems owners face, try interactive demos of the solutions, choose an official plan, then request a subscription or the 15-day free Basic trial. Demos are illustrative; no payment is taken and nothing is active until the team confirms it.">
-<meta name="description" content="Six steps to set up Amuwa AIQR for your business: your business, the problem, the better way, plans, sign-up (subscription or 15-day free Basic trial) and confirmation. One Scan. Multiple Solutions.">
+<meta name="theme-color" content="#F2F4F1">
+<title>Amuwa AIQR Onboarding V4: Liquid Glass</title>
+<meta name="description" content="Nine steps to set up Amuwa AIQR for your business: see the problems, try the customer's phone, compare plans and request a subscription or the 15-day free Basic trial. Demos are illustrative; no payment is taken and nothing is active until the team confirms it.">
+<link rel="icon" type="image/png" sizes="48x48" href="img/brand/favicon-48.png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="ob/ob.css">
-<link rel="stylesheet" href="ob/demos.css">
-<link rel="stylesheet" href="ob/cine.css">
-<link rel="stylesheet" href="ob/v2-c3.css">
-<link rel="stylesheet" href="ob/v2-c4.css">
-<link rel="stylesheet" href="ob/v2-c5.css">
-<link rel="stylesheet" href="ob/v2-c6.css">
-<link rel="stylesheet" href="ob/v2-c7.css">
-<link rel="stylesheet" href="ob/mobile.css">
-<link rel="stylesheet" href="ob/owner.css">
-<link rel="stylesheet" href="ob/pages.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ob/styles/tokens.css">
+<link rel="stylesheet" href="ob/styles/base.css">
+<link rel="stylesheet" href="ob/styles/steps.css">
+<link rel="stylesheet" href="ob/styles/phone.css">
 <script>
   // set the theme before first paint so there is no flash
   (function () {
-    var t = ''; try { t = (JSON.parse(localStorage.getItem('aiqr_ob_v1') || '{}') || {}).theme || ''; } catch (e) {}
+    var t = ''; try { t = (JSON.parse(localStorage.getItem('aiqr_ob_v4') || '{}') || {}).theme || ''; } catch (e) {}
     document.documentElement.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   })();
 </script>
@@ -34,42 +28,36 @@
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- shared helpers (logic.js: shop-name cleaning and the on-device request queue) -->
 <script src="logic.js"></script>
-
-<script src="ob/pricing.js"></script>
-<script src="ob/industries.js"></script>
-<script src="ob/rules.js"></script>
-<script src="ob/config.js"></script>
-<script src="ob/core.js"></script>
+<!-- configuration: one source of truth each -->
+<script src="ob/config/pricing.js"></script>
+<script src="ob/config/industries.js"></script>
+<script src="ob/config/solutions.js"></script>
+<script src="ob/config/rules.js"></script>
+<script src="ob/config/app.js"></script>
+<!-- core -->
+<script src="ob/core/state.js"></script>
 <script src="ob/lang/en.js"></script>
-<script src="ob/lang/hi.js"></script>
-<script src="ob/lang/mr.js"></script>
-<script src="ob/lang/hing.js"></script>
-<script src="ob/lang/mren.js"></script>
-<script src="ob/sfmap.js"></script>
-<script src="ob/assets.js"></script>
-<script src="ob/photos.js"></script>
-<script src="ob/ui.js"></script>
-<script src="ob/motion.js"></script>
-<script src="ob/stage.js"></script>
-<script src="ob/lead.js"></script>
-<script src="ob/upload.js"></script>
-<script src="ob/video.js"></script>
-<script src="ob/support.js"></script>
-<script src="ob/d-loc.js"></script>
-<script src="ob/d-social.js"></script>
-<script src="ob/d-web.js"></script>
-<script src="ob/d-book.js"></script>
-<script src="ob/d-dash.js"></script>
-<script src="ob/d-more.js"></script>
-<script src="ob/p1.js"></script>
-<script src="ob/p2.js"></script>
-<script src="ob/p3.js"></script>
-<script src="ob/p4.js"></script>
-<script src="ob/p5.js"></script>
-<script src="ob/p6.js"></script>
-<script src="ob/mobile.js"></script>
-<script src="ob/app.js"></script>
+<script src="ob/lang/v4.js"></script>
+<script src="ob/core/assets.js"></script>
+<script src="ob/core/ui.js"></script>
+<script src="ob/core/shell.js"></script>
+<!-- services (activation, support, video, uploads) -->
+<script src="ob/services/lead.js"></script>
+<script src="ob/services/upload.js"></script>
+<script src="ob/services/video.js"></script>
+<script src="ob/services/support.js"></script>
+<!-- demos and the nine steps -->
+<script src="ob/demos/qr.js"></script>
+<script src="ob/demos/phone.js"></script>
+<script src="ob/steps/intro.js"></script>
+<script src="ob/steps/category.js"></script>
+<script src="ob/steps/setup.js"></script>
+<script src="ob/steps/problems.js"></script>
+<script src="ob/steps/solutions.js"></script>
+<script src="ob/steps/compare.js"></script>
+<script src="ob/steps/plans.js"></script>
+<script src="ob/steps/form.js"></script>
+<script src="ob/steps/done.js"></script>
 </body>
 </html>

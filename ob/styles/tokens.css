@@ -1,0 +1,32 @@
+/* Amuwa AIQR V4: design tokens. Deep Graphite #1C1D20, Soft Cloud White #F2F4F1, Sunshine Yellow #FFC928.
+   Everything else is derived from these three. Components use tokens only (no raw colours). */
+:root {
+  --graphite: #1C1D20; --cloud: #F2F4F1; --sun: #FFC928;
+  /* light theme: cloud white with graphite text. Yellow carries buttons and highlights; text on yellow is graphite */
+  --bg: #F2F4F1; --bg2: #E8EBE6; --surface: #FFFFFF; --text: #1C1D20; --text2: #4F534F; --border: rgba(28, 29, 32, .14); --border-strong: rgba(28, 29, 32, .32);
+  --accent: #FFC928; --on-accent: #1C1D20; --accent-ink: #6B4E00; --accent-soft: rgba(255, 201, 40, .22); --accent-glow: rgba(255, 201, 40, .38);
+  --ok: #19704A; --ok-soft: rgba(25, 112, 74, .12); --err: #B3402F; --err-soft: rgba(179, 64, 47, .1); --focus: 0 0 0 3px rgba(28, 29, 32, .55), 0 0 0 5px var(--accent);
+  /* liquid glass: translucent fill, bright edge, soft depth */
+  --glass: rgba(255, 255, 255, .62); --glass-strong: rgba(255, 255, 255, .82); --glass-edge: rgba(255, 255, 255, .85); --glass-line: rgba(28, 29, 32, .08);
+  --blur: 18px; --shadow: 0 1px 2px rgba(28, 29, 32, .06), 0 10px 30px rgba(28, 29, 32, .08); --shadow-lg: 0 2px 6px rgba(28, 29, 32, .08), 0 24px 60px rgba(28, 29, 32, .16);
+  --scrim: 242 244 241; --ph-bg: #FFFFFF;
+  --font: Poppins, 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r: 14px; --r-lg: 22px; --hdr: 56px; --ftr: 64px; --ease: cubic-bezier(.22, .8, .24, 1);
+  --t-h1: clamp(26px, 1.4vw + 20px, 42px); --t-h2: clamp(20px, .6vw + 17px, 26px); --t-h3: 16px; --t-body: clamp(14px, .2vw + 13px, 15.5px); --t-label: 13px; --t-help: 12px;
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  color-scheme: light;
+}
+/* dark: deep graphite, the same yellow, text in cloud white */
+:root[data-theme="dark"] {
+  --bg: #1C1D20; --bg2: #232529; --surface: #2A2C31; --text: #F2F4F1; --text2: #B7BCB5; --border: rgba(242, 244, 241, .14); --border-strong: rgba(242, 244, 241, .34);
+  --accent-ink: #FFC928; --accent-soft: rgba(255, 201, 40, .14); --accent-glow: rgba(255, 201, 40, .3);
+  --ok: #6CD2A1; --ok-soft: rgba(108, 210, 161, .14); --err: #FF8A75; --err-soft: rgba(255, 138, 117, .14); --focus: 0 0 0 3px rgba(242, 244, 241, .7), 0 0 0 5px #000;
+  --glass: rgba(255, 255, 255, .06); --glass-strong: rgba(255, 255, 255, .11); --glass-edge: rgba(255, 255, 255, .16); --glass-line: rgba(255, 255, 255, .07);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35); --shadow-lg: 0 2px 6px rgba(0, 0, 0, .5), 0 24px 60px rgba(0, 0, 0, .55);
+  --scrim: 28 29 32; --ph-bg: #F2F4F1;
+  color-scheme: dark;
+}
+:root[data-lang="hi"], :root[data-lang="mr"] { --font: 'Noto Sans Devanagari', Poppins, system-ui, sans-serif; }
+/* phones: lighter blur and shadows keep low-end devices smooth */
+@media (max-width: 899px) { :root { --blur: 10px; --hdr: 52px; --ftr: 60px; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: var(--surface); --glass-strong: var(--surface); --blur: 0px; } }

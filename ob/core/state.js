@@ -29,8 +29,17 @@
 
   // ---------- translations ----------
   A.LANGS = [['en', 'English', 'en'], ['hi', 'हिंदी', 'hi'], ['mr', 'मराठी', 'mr'], ['hing', 'Hinglish', 'en'], ['mren', 'मराठी + English', 'mr']];
+  // A.strings4 holds the V4 additions (ob/lang/v4.js); it is read first, so it can also refine an older string.
+  // Only English loads up front. The chosen language is fetched on demand (A.ensureLang); a missing key falls back to English.
+  A.strings = A.strings || {}; A.strings4 = A.strings4 || {};
+  A.ensureLang = function (id, done) {
+    if (A.strings[id] || id === 'en') return done();
+    var sc = document.createElement('script'); sc.src = 'ob/lang/' + id + '.js'; sc.onload = done; sc.onerror = done; document.head.appendChild(sc);
+  };
   A.t = function t(key, vars) {
-    var S = A.strings, s = (S[A.state.lang] && S[A.state.lang][key]);
+    var S = A.strings, S4 = A.strings4, l = A.state.lang, s = S4[l] && S4[l][key];
+    if (s == null) s = S[l] && S[l][key];
+    if (s == null) s = S4.en && S4.en[key];
     if (s == null) s = S.en[key];
     if (s == null) return key;
     return vars ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? vars[k] : m; }) : s;
@@ -43,9 +52,12 @@
       shop: s.name || t('demo.yourShop'), city: s.city || t('demo.yourCity'), area: s.area || t('demo.yourArea'),
       industry: s.cat === 'other' && s.catOther ? s.catOther : t('i.' + id + '.name'), tag: t('i.' + id + '.tag')
     };
-    [1, 2, 3].forEach(function (n) { v['svc' + n] = t('i.' + id + '.svc' + n); v['b' + n] = t('v3.ap.' + apptKey() + '.' + n); });
+    var mine = A.items();
+    [1, 2, 3].forEach(function (n) { v['svc' + n] = mine[n - 1]; v['b' + n] = t('v3.ap.' + apptKey() + '.' + n); });
     return Object.assign(v, extra || {});
   };
+  // the three products or services shown in the demos: the owner's own entries, else the category's samples
+  A.items = function () { var id = A.state.cat || 'other', mine = A.state.items || []; return [1, 2, 3].map(function (n) { var x = String(mine[n - 1] || '').trim(); return x || A.t('i.' + id + '.svc' + n); }); };
   A.ti = function (key, extra) { if (/^b[123]$/.test(key)) return A.t('v3.ap.' + apptKey() + '.' + key.slice(1)); return A.t('i.' + (A.state.cat || 'other') + '.' + key, A.vars(extra)); };
   // +91XXXXXXXXXX -> +91 XXXXX XXXXX for display; other numbers are shown as given
   A.fmtPhone = function (p) { var m = /^\+91(\d{5})(\d{5})$/.exec(String(p || '')); return m ? '+91 ' + m[1] + ' ' + m[2] : String(p || ''); };
@@ -53,23 +65,13 @@
 
   // ---------- state ----------
   var DEFAULTS = {
-    v: 2, lang: 'en', theme: '', slide: 1, maxSlide: 1, act: 0, seen: {},
+    v: 3, lang: 'en', theme: '', slide: 1, maxSlide: 1, act: 0, seen: {}, items: ['', '', ''], pbSeen: [], solSeen: [],
     cat: '', catOther: '', name: '', custName: '', custPhone: '', city: '', consent: false,
-    pbSeen: [], sol: 'a', solOpen: '', solTab: '', plan: 'basic', flow: 'trial', trialState: '', trialAt: '', trialRef: '', reqKind: '', reqPlan: '',
+    sol: '', plan: 'basic', flow: 'trial', trialState: '', trialAt: '', trialRef: '', reqKind: '', reqPlan: '',
     // page 5, the onboarding form (answers only: never documents, passwords, OTPs or API tokens)
     refCode: '', address: '', maps: '', ig: '', fb: '', links: '', noSocial: false, waNum: '', waSame: false, site: '', noSite: false,
     apiStatus: '', docsLater: true, docs: {}, docsReq: [], reqId: '', reqKey: ''
   };
-  // A draft saved by the nine-chapter version keeps the answers that still exist (category, business name, city, language, theme, the
-  // owner's phone as the contact phone) and lands on the matching page of the six-page journey. Everything else is dropped.
-  function migrate(d) {
-    var page = d.slide <= 1 ? 1 : d.slide === 2 ? (d.act >= 1 ? 2 : 1) : d.slide <= 8 ? 3 : 4, out = {
-      v: 2, lang: d.lang, theme: d.theme, cat: d.cat, catOther: d.catOther, name: d.name, city: d.city || '', pbSeen: d.pbSeen || [], slide: page, maxSlide: Math.min(4, Math.max(1, page)), act: 0, seen: {}
-    };
-    var ph = String(d.wa || '').replace(/\D/g, '');
-    if (/^[6-9]\d{9}$/.test(ph)) out.custPhone = '+91' + ph;
-    return out;
-  }
   var listeners = [], timer = 0, savedAt = null;
   A.defaults = function () { return JSON.parse(JSON.stringify(DEFAULTS)); };
   A.state = A.defaults();
@@ -80,8 +82,7 @@
     load: function () {
       try {
         var d = JSON.parse(localStorage.getItem(A.config.draftKey) || 'null');
-        if (!d || (d.v !== 1 && d.v !== 2)) return null;
-        if (d.v === 1) d = migrate(d);
+        if (!d || d.v !== 3) return null; // drafts from other versions are ignored, never half-migrated
         return Object.assign(A.defaults(), d);
       } catch (e) { return null; }
     },

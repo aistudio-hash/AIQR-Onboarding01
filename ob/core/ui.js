@@ -1,4 +1,4 @@
-// Reusable UI: icons, form fields, tabs, phone mockup, drawer, step player, toast.
+// Reusable UI: icons, form fields, dialogs (drawer, sheet), chat bubbles, toast.
 (function () {
   var A = window.AIQR, h = A.h, t = A.t, U = (A.ui = {});
 
@@ -16,7 +16,20 @@
     camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
     doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
     vol: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', mute: 'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6',
-    full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', fullx: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5', demo: 'M4 5h16v11H4zM9 20h6M12 16v4M10 8.5v4l3.5-2z'
+    full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', fullx: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5', demo: 'M4 5h16v11H4zM9 20h6M12 16v4M10 8.5v4l3.5-2z',
+    qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM7 7h0M17 7h0M7 17h0',
+    wa: 'M4 20l1.4-4.200A8 8 0 1 1 8.300 18.700zM9 9c0 3 3 6 6 6l1.200-1.500-2-1-1 .700c-.800-.400-1.500-1.100-1.900-1.900l.700-1-1-2z',
+    store: 'M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0M10 20v-5h4v5',
+    tag: 'M3 12V4h8l10 10-8 8zM7.500 8.500h0', gift2: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13', bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+    wheel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400',
+    scratch: 'M4 6h16v12H4zM7 15l3-4 2 2 3-4 2 3', trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4',
+    chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3', users: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20a7 7 0 0 1 14 0M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14a6 6 0 0 1 4 6',
+    megaphone: 'M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 0 1 0 6', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z M9 12l2.500 2.500L16 10', link: 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1',
+    sparkle: 'M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+    list: 'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3', mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4',
+    printer: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', thumb: 'M8 11v9H4v-9zM8 11l4-8c2 0 3 1 3 3l-.5 3H19a2 2 0 0 1 2 2.300l-1 6A2 2 0 0 1 18 20H8',
+    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h0', arrow: 'M5 12h14M13 6l6 6-6 6', globe2: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18',
+    phoneoff: 'M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2zM4 4l16 16', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0'
   };
   U.icon = function (n, cls) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: cls }, h('path', { d: P[n], ns: 1 })); };
 
@@ -85,36 +98,6 @@
     return !Object.keys(errs).length;
   };
 
-  // ---------- tabs ----------
-  // items: [{ id, label, panel }]  returns the container; .select(id) switches programmatically
-  U.tabs = function (items, active, onChange) {
-    var g = 't' + (++uid), list = h('div', { class: 'tabs', role: 'tablist' }), panels = h('div', { class: 'panels', style: { width: '100%' } }), btns = {}, pans = {};
-    function select(id, focus) {
-      Object.keys(btns).forEach(function (k) { var on = k === id; btns[k].setAttribute('aria-selected', on); btns[k].tabIndex = on ? 0 : -1; pans[k].hidden = !on; });
-      if (focus) btns[id].focus();
-      if (onChange) onChange(id);
-    }
-    items.forEach(function (it, i) {
-      var b = h('button', { class: 'tab', role: 'tab', type: 'button', id: g + it.id, 'aria-controls': g + it.id + 'p' }, it.label);
-      b.addEventListener('click', function () { select(it.id); });
-      b.addEventListener('keydown', function (e) {
-        var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Home') n = -i; if (e.key === 'End') n = items.length - 1 - i;
-        if (n == null) return; e.preventDefault(); select(items[(i + n + items.length) % items.length].id, true);
-      });
-      btns[it.id] = b; list.appendChild(b);
-      pans[it.id] = h('div', { class: 'panel', role: 'tabpanel', id: g + it.id + 'p', 'aria-labelledby': g + it.id, tabindex: 0 }, it.panel); panels.appendChild(pans[it.id]);
-    });
-    var box = h('div', { class: 'tabset', style: { width: '100%', display: 'grid', gap: '16px', 'justify-items': 'center' } }, list, panels);
-    box.select = select; select(active || items[0].id); return box;
-  };
-
-  // ---------- device mockup ----------
-  U.phone = function (body, cls) {
-    return h('div', { class: 'phone ' + (cls || ''), role: 'group', 'aria-label': t('demo.tag') }, h('div', { class: 'scr' },
-      h('div', { class: 'sb' }, h('span', null, '9:41'), h('i'), h('em')), h('div', { class: 'body' }, body)));
-  };
-  U.demoTag = function (key) { return h('span', { class: 'badge' }, t('demo.tag') + (key ? ' · ' + t(key) : '')); };
-
   // ---------- drawer dialog ----------
   U.drawer = function (titleKey, body) {
     var d = h('dialog', { class: 'drawer', 'aria-labelledby': 'dlgT' + (++uid) });
@@ -143,35 +126,9 @@
     return d;
   };
 
-  // ---------- step player: captions + dots + play/pause for short educational sequences ----------
-  // prefix: i18n key prefix ('loc.step.' -> 'loc.step.1'..), durs: ms per step, onStep(i) paints the scene
-  U.player = function (prefix, n, durs, onStep, vars) {
-    var step = 1, playing = false, timer = 0, alive = true;
-    var cap = h('p', { class: 'jcap', 'aria-live': 'polite' }), dots = h('div', { class: 'dots', role: 'group', 'aria-label': t('hdr.progress') });
-    var btn = h('button', { class: 'ibtn sm', type: 'button', on: { click: function () { if (playing) pause(); else { if (step >= n) goto(1); play(); } } } });
-    for (var i = 1; i <= n; i++) (function (i) { dots.appendChild(h('button', { type: 'button', class: 'dot', 'aria-label': t('j.step', { n: i, total: n }) + ': ' + t(prefix + i, vars && vars()), on: { click: function () { pause(); goto(i); } } })); })(i);
-    function paint() {
-      cap.textContent = t(prefix + step, vars && vars());
-      dots.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('now', i + 1 === step); d.classList.toggle('done', i + 1 < step); });
-      btn.replaceChildren(U.icon(playing ? 'pause' : (step >= n ? 'redo' : 'play'))); btn.setAttribute('aria-label', playing ? t('nav.pause') : (step >= n ? t('nav.replay') : t('nav.play')));
-    }
-    function goto(i) { step = Math.max(1, Math.min(n, i)); paint(); onStep(step); }
-    function tick() { clearTimeout(timer); if (!playing || !alive) return; timer = setTimeout(function () { if (step >= n) { playing = false; paint(); return; } goto(step + 1); tick(); }, durs[Math.min(step - 1, durs.length - 1)]); }
-    function play() { playing = true; paint(); tick(); }
-    function pause() { if (playing) { playing = false; clearTimeout(timer); paint(); } }
-    var el = h('div', { class: 'j-ctl' }, btn, h('div', { class: 'j-txt' }, cap), dots);
-    return { el: el, goto: goto, play: play, pause: pause, step: function () { return step; }, refresh: paint, start: function () { goto(1); if (A.reduced()) goto(n); else play(); }, destroy: function () { alive = false; clearTimeout(timer); } };
-  };
-
-
   U.slug = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24) || 'yourbusiness'; };
   U.bubble = function (text, who, meta) { return h('div', { class: 'bub ' + who }, h('span', null, text), meta ? h('small', null, meta) : null); };
   U.typing = function () { return h('div', { class: 'bub in typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')); };
-  U.tile = function (i) { // simple product tile for mock feeds: colour + shape, no text
-    var c = ['#EBD9F5', '#F6E3C4', '#D8EBE3', '#F7D9DD', '#DCE6F5', '#F3EAC8'][i % 6], d = ['#6946A1', '#C28A2C', '#23875C', '#B84F4F', '#3F6FB5', '#9A8420'][i % 6];
-    var shape = [ '<circle cx="20" cy="20" r="9" fill="' + d + '"/>', '<rect x="11" y="11" width="18" height="18" rx="4" fill="' + d + '"/>', '<path d="M20 9l10 18H10z" fill="' + d + '"/>' ][i % 3];
-    return A.svg('<svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice" class="tile" aria-hidden="true"><rect width="40" height="40" fill="' + c + '"/>' + shape + '</svg>');
-  };
 
   var toastT = 0;
   U.toast = function (msg) {
@@ -186,3 +143,6 @@
     (function step(now) { var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); })(t0);
   };
 })();
+
+// a plan-matrix value as words ('Unlimited', 'Limited', 5,000), shared by the solutions and plans steps
+window.AIQR.planValue = function (v) { var A = window.AIQR; if (v === 'Unlimited') return A.t('cmp.unlimited'); if (v === 'Limited') return A.t('cmp.limited'); if (typeof v === 'number') return v.toLocaleString('en-IN'); return String(v); };

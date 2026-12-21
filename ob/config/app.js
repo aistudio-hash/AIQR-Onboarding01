@@ -4,10 +4,10 @@
 (function () {
   var A = (window.AIQR = window.AIQR || {});
   A.config = {
-    total: 6,
+    total: 9,
     logo: 'img/brand/amuwa-logo.png',   // original approved Amuwa logo and mark (fetched from the reference site assets)
     approvedJewellery: true,       // use the approved jewellery shopfront photo (sign replaced by live text) instead of the SVG fallback
-    draftKey: 'aiqr_ob_v1',
+    draftKey: 'aiqr_ob_v4',
     // illustrative demo values, all editable here
     demo: { bill: 150, pct: 10, code: 'WELCOME10' },
 
