@@ -21,4 +21,14 @@ for (const id of langs.slice(1)) {
   [['missing', miss], ['extra', extra], ['placeholder mismatch', phBad], ['empty', same]].forEach(([n, a]) => a.length && console.log('  ' + n + ': ' + a.slice(0, 12).join(', ')));
   bad += miss.length + extra.length + phBad.length + same.length;
 }
+
+// V4 additions (ob/lang/v4.js): English is complete; other languages may be partial but must not invent keys or break placeholders.
+const win4 = {}; vm.runInNewContext(fs.readFileSync(path.join(dir, 'v4.js'), 'utf8'), { window: { AIQR: win4 } });
+const s4 = win4.strings4, en4 = s4.en;
+console.log(`v4 en: ${Object.keys(en4).length} keys`);
+for (const id of langs.slice(1)) {
+  const s = s4[id] || {}, extra = Object.keys(s).filter((k) => !(k in en4)), phBad = Object.keys(s).filter((k) => k in en4 && ph(en4[k]) !== ph(s[k]));
+  console.log(`v4 ${id}: ${Object.keys(s).length}/${Object.keys(en4).length} translated (${Math.round(100 * Object.keys(s).length / Object.keys(en4).length)}%), extra ${extra.length}, placeholder mismatch ${phBad.length}`);
+  bad += extra.length + phBad.length;
+}
 process.exit(bad ? 1 : 0);

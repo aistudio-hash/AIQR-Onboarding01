@@ -62,7 +62,7 @@
     'n4.vid.t': 'See AIQR in Action',
     // ---- 8 form / 9 done ----
     'form.h1.trial': 'Start your free trial', 'form.h1.sub': 'Subscribe', 'form.lede': 'Share a few details so the Amuwa team can set things up. Nothing is charged or activated by this form.',
-    'dn.trial': 'Trial request received', 'dn.price': 'Plan request received', 'dn.next': 'What happens next', 'dn.local': 'This is a demo build. Your details stay on this device until the Amuwa team connects the request service.',
+    'dn.trial': 'Trial length', 'dn.price': 'Yearly price', 'dn.next': 'What happens next', 'dn.local': 'This is a demo build. Your details stay on this device until the Amuwa team connects the request service.',
     // ---- phone ----
     'ph.aria': 'Customer phone demo', 'ph.screen': 'Phone screen', 'ph.scan': 'Scan result', 'ph.foot': 'Powered by Amuwa AIQR', 'ph.h': 'Try Your Customer\u2019s Experience', 'ph.hint': 'Tap any feature to see how it works.',
     'ph.f.catalogue': 'Catalogue', 'ph.f.whatsapp': 'WhatsApp', 'ph.f.call': 'Call Now', 'ph.f.directions': 'Directions', 'ph.f.social': 'Social', 'ph.f.feedback': 'Feedback', 'ph.f.coupon': 'Coupon',

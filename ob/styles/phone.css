@@ -16,7 +16,7 @@
 .ph .inp { background: #fff; color: var(--p-ink); border-color: var(--p-line); font-size: 13.5px; min-height: 44px; } .ph .note { background: rgba(25, 112, 74, .12); color: var(--p-ink); font-size: 12.5px; } .ph .note.warn { background: rgba(179, 64, 47, .12); }
 
 /* home: the profile that opens after a scan */
-.pf-cover { margin: -12px -14px 0; aspect-ratio: 16 / 9; overflow: hidden; background: var(--p-soft); } .pf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-cover { position: relative; margin: -12px -14px 0; height: 0; padding-bottom: 46%; overflow: hidden; background: var(--p-soft); } .pf-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf-id { display: grid; justify-items: center; gap: 2px; text-align: center; } .pf-av { margin-top: -28px; } .pf-id h3 { font-size: 16px; } .pf-id p { color: var(--p-mute); font-size: 12px; } .pf-tag { max-width: 24ch; }
 .pf-av { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sun); color: #1C1D20; font-weight: 700; font-size: 22px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
 .pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

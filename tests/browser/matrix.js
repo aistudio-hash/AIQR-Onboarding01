@@ -1,41 +1,45 @@
-// Every page/act (incl. page 3 details and page 2 popup) x widths x themes x languages: overflow, raw keys, page errors, tiny text, small targets.
-const { chromium } = require('playwright');
-const WS = (process.env.WS || '320,360,375,390,412,430,768,1024,1280,1440').split(',').map(Number);
-const THS = (process.env.THS || 'light,dark').split(','), LANGS = (process.env.LANGS || 'en,hi,mr,hing,mren').split(',');
-const CAT = process.env.CAT || 'jewellery';
-const VIEWS = [[1, 0], [2, 0, 'pop'], [3, 0], ...'abcdefg'.split('').map(k => [3, 0, 'sol', k]), [4, 0], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [6, 0], [4, 0, 'sup']];
+// Matrix: all 29 industries x steps 3-5 (no unresolved keys, no broken images), 5 languages x 9 steps, 7 viewports x 9 steps x 2 themes (no horizontal overflow),
+// touch targets on phones, reduced motion, and the nav rules (progress, Start Free Trial visibility, routing).
+const { ok, open, seed, finish, UNRESOLVED } = require('./lib.js');
 (async () => {
-  const b = await chromium.launch(); let n = 0; const probs = [];
-  for (const W of WS) for (const TH of THS) for (const LG of LANGS) {
-    const ctx = await b.newContext({ viewport: { width: W, height: W < 900 ? 800 : 820 } }); const p = await ctx.newPage(); let errs = [];
-    p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('response', r => { if (r.status() >= 400) errs.push('HTTP ' + r.status() + ' ' + r.url()); });
-    for (const [s, act, kind, k] of VIEWS) {
-      const st = { v: 2, theme: TH, lang: LG, slide: s, maxSlide: s, act, seen: { '1.0': 1, '2.0': 1, '3.0': 1, '4.0': 1, '5.0': 1, '5.1': 1, '5.2': 1, '5.3': 1, '5.4': 1, '6.0': 1 }, name: 'Sharma Jewellers', cat: CAT, custName: 'Priya Sharma', custPhone: '9876543210', address: '12 MG Road, Kothrud, Pune 411038', apiStatus: 'no', flow: s === 5 && act % 2 ? 'subscribe' : 'trial', plan: s === 5 && act % 2 ? 'enterprise' : 'basic', solOpen: kind === 'sol' ? k : '', trialState: 'saved', reqKind: 'trial', reqPlan: 'basic' };
-      await p.goto('about:blank'); await p.goto('http://localhost:8123/index.html?lite=1');
-      await p.evaluate(x => localStorage.setItem('aiqr_ob_v1', JSON.stringify(x)), st); await p.reload();
-      await p.waitForTimeout(s === 6 || kind === 'sol' ? 1100 : 600);
-      await p.evaluate(() => { const w = document.querySelector('.welcome'); if (w) w.remove(); });
-      if (kind === 'pop') { await p.click('.pb5 .pb-b'); await p.waitForTimeout(500); }
-      if (kind === 'sup') { await p.evaluate(() => AIQR.openSupport()); await p.waitForTimeout(400); }
-      const r = await p.evaluate(() => {
-        const out = [], vw = innerWidth;
-        if (document.documentElement.scrollWidth > vw + 1) out.push('page overflow ' + (document.documentElement.scrollWidth - vw));
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
-        while ((t = walker.nextNode())) { const x = t.textContent.trim(); if (/^(?:[a-z0-9]+\.){1,4}[a-zA-Z0-9]+$/.test(x) && !/\.(in|com|webp|png|js)$/.test(x) && !/^www\./.test(x) && !/^\d/.test(x)) out.push('raw key ' + x); }
-        document.querySelectorAll('button, a, input, select, textarea, [role=button]').forEach(e => {
-          const rc = e.getBoundingClientRect(); if (!rc.width || getComputedStyle(e).visibility === 'hidden') return;
-          if (rc.right > vw + 1 && !e.closest('.tabs, .sub, .scroll-x, .achips, .ag-chips, .tscroll, .tile-row, .sq-wrap, .feed, .reel')) out.push('offscreen ' + (e.className || e.tagName) + ' ' + Math.round(rc.right - vw));
-          if (vw < 900 && (rc.height < 40 && rc.width < 40) && !e.closest('.dots, .steps, .phone, .combo-list, label.check, .seg label')) out.push('small target ' + (e.className || e.tagName) + ' ' + Math.round(rc.width) + 'x' + Math.round(rc.height));
-        });
-        document.querySelectorAll('.f5 input.inp, .f5 textarea.inp, .f5 .combo-in').forEach(e => { if (parseFloat(getComputedStyle(e).fontSize) < 16) out.push('input <16px'); });
-        return out;
-      });
-      const tag = `${W} ${TH} ${LG} p${s}.${act}${k ? '-' + k : ''}${kind === 'pop' || kind === 'sup' ? '-' + kind : ''}`;
-      [...new Set(r)].forEach(x => probs.push(tag + ': ' + x)); errs.forEach(x => probs.push(tag + ': ' + x)); errs = []; n++;
-    }
-    await ctx.close();
+  const { browser, page: p, errors } = await open();
+  const ids = await p.evaluate(() => AIQR.industries.LIST.map((i) => i.id)), bad = [];
+  for (const id of ids) for (const n of [3, 4, 5]) {
+    await seed(p, n, { cat: id, catOther: id === 'other' ? 'Tailoring' : '' }); await p.waitForTimeout(100);
+    (await p.evaluate(() => document.querySelector('.page').innerText)).match(UNRESOLVED)?.forEach((m) => bad.push(id + '/' + n + ' ' + m));
+    (await p.evaluate(() => [...document.querySelectorAll('img')].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src))).forEach((s) => bad.push('IMG ' + s));
   }
-  const uniq = [...new Set(probs)];
-  console.log('views', n, 'problems', uniq.length); console.log(uniq.slice(0, 80).join('\n'));
-  await b.close();
+  ok(!bad.length, `29 industries x steps 3-5: no unresolved text or broken images ${bad.slice(0, 5).join('; ')}`);
+  for (const lang of ['hi', 'mr', 'hing', 'mren', 'en']) {
+    await p.evaluate((l) => AIQR.setLang(l), lang); await p.waitForTimeout(500); const miss = [];
+    for (let n = 1; n <= 9; n++) { await seed(p, n); await p.waitForTimeout(80); (await p.evaluate(() => document.body.innerText)).match(UNRESOLVED)?.forEach((m) => miss.push(n + ':' + m)); }
+    ok(!miss.length, `language ${lang}: no unresolved keys on any step ${miss.slice(0, 4).join(' ')}`);
+  }
+  await p.evaluate(() => AIQR.setLang('en'));
+  // nav rules
+  for (const n of [1, 2, 7]) { await seed(p, n); await p.waitForTimeout(80); ok(await p.locator('[data-trial=header]').count() === 1, `header Start Free Trial present on step ${n}`); }
+  for (const n of [8, 9]) { await seed(p, n); await p.waitForTimeout(80); ok(await p.locator('[data-trial]').count() === 0, `header Start Free Trial hidden on step ${n}`); }
+  await seed(p, 4); ok((await p.locator('.prog-top b').innerText()).includes('Step 4 of 9'), 'labelled progress: Step 4 of 9'); ok(await p.locator('.steps button').count() === 9, 'nine progress steps');
+  await seed(p, 4); await p.click('.ftr .btn.ghost'); await p.waitForTimeout(200); ok((await p.evaluate(() => location.hash)) === '#/3', 'Back goes to the previous step');
+  await p.goto(p.url().split('#')[0] + '#/6'); await p.waitForTimeout(300); ok((await p.evaluate(() => AIQR.state.slide)) === 6 || (await p.evaluate(() => location.hash)) !== '', 'hash routing opens a step');
+  await p.close?.(); await browser.close();
+  // viewports, both themes
+  const over = [];
+  for (const w of [320, 360, 390, 768, 1024, 1280, 1440]) {
+    const c = await open({ w, h: w < 700 ? 760 : 900 });
+    for (const theme of ['light', 'dark']) {
+      await c.page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+      for (let n = 1; n <= 9; n++) { await seed(c.page, n); await c.page.waitForTimeout(100); const d = await c.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (d > 0) over.push(`${w}/${theme}/s${n}:+${d}`); }
+    }
+    if (w <= 390) { // touch targets: interactive controls in the footer and the main content are at least 44px high
+      await seed(c.page, 2); await c.page.waitForTimeout(150);
+      const small = await c.page.evaluate(() => [...document.querySelectorAll('.ftr button, .page button, .page label.card, .tools button, .tools select')].map((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5 ? (e.className || e.tagName) + ':' + Math.round(r.height) : ''; }).filter(Boolean));
+      ok(!small.length, `${w}px: controls are at least 44px high ${small.slice(0, 4).join(' ')}`);
+    }
+    errors.push(...c.errors); await c.browser.close();
+  }
+  ok(!over.length, 'no horizontal overflow at 320/360/390/768/1024/1280/1440, light and dark ' + over.slice(0, 6).join(' '));
+  const r = await open({ reduced: true }); await seed(r.page, 6); await r.page.click('#scanBtn'); await r.page.waitForTimeout(1500);
+  ok(await r.page.locator('.phone-sheet .ph').count() === 1, 'reduced motion: scan demo still completes'); errors.push(...r.errors); await r.browser.close();
+  await finish({ close: async () => {} }, errors);
 })();

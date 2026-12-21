@@ -1,12 +1,16 @@
-# Browser checks (Playwright, Chromium)
+# Browser tests (V4)
 
-Run a static server in the project root first: `python3 -m http.server 8123`. Needs `playwright` (`npm i playwright`).
+Frontend-only checks that drive the real page in Chromium via Playwright. Start a static server in the repository root, then run any file:
 
-| Script | What it checks |
-|---|---|
-| `flow.js` | Pages 1 to 6 end to end: exact headings, bubble size, popup + focus return, seven cards and Back to Solutions focus, 18 comparison rows, one header + one bottom trial button, Subscribe (Startup) through all five form steps with prefill and validation, saved state, header trial selects Basic. `W=390 TH=dark LANG2=hi OUT=shots node flow.js` (create `shots/` first). |
-| `matrix.js` | Every page, form step, solution detail and the problem popup across widths, themes and languages: page overflow, raw i18n keys, off-screen controls, touch targets under 40px on phones, form inputs under 16px, page and HTTP errors. `WS=320,390 THS=light LANGS=en,hi node matrix.js`. |
-| `states.js` | Appointo demo and owner photo for all 16 categories (skip with `CATS=0`); activation with mocked endpoints: trial and Basic/Startup/Enterprise subscriptions go to separate endpoints with the right plan; received, active + reference, network failure, HTTP 500, HTTP 422, 409 duplicate, timeout; double click sends once; retry keeps the same Idempotency-Key; unsafe URLs refused. |
-| `upload.js` | With a test configuration served in place of `ob/config.js` (mock endpoints only): document upload (camera/file buttons, type and size checks, progress, preview, remove, required document blocks Continue, draft holds no file content), support menu (prefilled callback, honest received state) and the video player (custom controls, no autoplay, load error). `W=320 node upload.js`. |
+```bash
+python3 -m http.server 8123 &
+npm i -g playwright axe-core        # once; Chromium comes with Playwright
+export NODE_PATH=$(npm root -g)
+node tests/browser/flow.js          # the customer journey by real clicks, form, completion, draft restore
+node tests/browser/phone.js         # all 13 phone screens and their simulated behaviour
+node tests/browser/matrix.js        # 29 industries, 5 languages, 7 viewports x 2 themes, tap targets, nav rules
+node tests/browser/a11y.js          # axe-core WCAG 2.2 AA on every step
+```
 
-These run in Chromium emulation only; they are not a substitute for real iPhone Safari and Android Chrome testing.
+Set `BASE=https://<preview-url>/index.html` to point them at a deployed preview. These run in desktop Chromium with viewport emulation; they are not real-device tests.
+Unit tests: `node tests/unit/core.test.js && node tests/unit/logic.test.js`. i18n: `node tools/check-i18n.js && node tools/check-keys.js`.

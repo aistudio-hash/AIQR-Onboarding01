@@ -39,7 +39,7 @@
       h('div', { class: 'plans' }, cards),
       h('div', { class: 'plan-video' }, U.video()),
       h('section', { class: 'team gl' }, h('div', null, h('h2', null, t('n4.team.t')), h('p', null, t('n4.team.d'))), h('button', { class: 'btn sec', type: 'button', on: { click: function () { A.openSupport(); } } }, U.icon('help'), t('n4.team.cta'))),
-      h('section', { class: 'cmp-wrap gl', 'aria-labelledby': 'cmpT' }, h('h2', { id: 'cmpT' }, t('n4.cmp.t')),
+      h('section', { class: 'cmp-wrap gl' }, h('h2', { id: 'cmpT' }, t('n4.cmp.t')),
         h('div', { class: 'tscroll', tabindex: '0', role: 'region', 'aria-labelledby': 'cmpT' }, h('table', { class: 'ctab' }, h('thead', null, head),
           h('tbody', null, P.ROWS.map(function (r) { return h('tr', null, h('th', { scope: 'row' }, t(r[0])), P.PLANS.map(function (p) { return h('td', null, cell(p[r[1]], r[1])); })); })))),
         h('p', { class: 'hint' }, t('cmp.note'))),

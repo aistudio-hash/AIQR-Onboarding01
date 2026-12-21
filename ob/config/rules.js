@@ -1,4 +1,4 @@
-// Validation and profile completion for the six-page journey. Pure, no DOM. Messages are i18n keys, resolved by the UI.
+// Validation and profile completion for the nine-step journey. Pure, no DOM. Messages are i18n keys, resolved by the UI.
 (function (root) {
   var L = typeof module !== 'undefined' ? require('../../logic.js') : root.AIQRLogic;
   var has = function (v) { return String(v || '').trim().length > 0; };
@@ -69,7 +69,7 @@
     return e;
   }
 
-  // Profile completion counts only applicable mandatory information, and only once its page has been reached.
+  // Profile completion: the share of the six mandatory details (category, business name, contact name, phone, address, consent) that are filled in.
   function checklist(s) {
     var e1 = errors(s, 1), e5 = errors(s, 5);
     return [

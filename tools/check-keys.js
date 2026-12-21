@@ -1,11 +1,14 @@
-// Lists t('key') / label:'key' style literals used in ob/*.js that are missing from the English master.
+// Lists t('key') literals used in the V4 code that exist in neither the base English master nor the V4 additions.
+// Dynamic keys ('pr.' + id + '.t') are not checked here: the browser tests scan rendered text for unresolved keys.
 const fs = require('fs'), path = require('path');
-global.window = { AIQR: {} };
-require('../ob/lang/en.js');
-const en = window.AIQR.strings.en, missing = new Set(), dyn = new Set();
-for (const f of fs.readdirSync(path.join(__dirname, '../ob')).filter(f => /^(p\d|d-[a-z]+|lead|stage|motion|app|ui|core|mobile|photos|assets)\.js$/.test(f))) {
-  const src = fs.readFileSync(path.join(__dirname, '../ob', f), 'utf8');
-  for (const m of src.matchAll(/\bt\(\s*'([^']+)'/g)) if (!(m[1] in en) && !Object.keys(en).some(k => k.startsWith(m[1]))) missing.add(f + ': ' + m[1]); // prefixes are dynamic keys like 'cmp.r' + i
+const root = path.join(__dirname, '..');
+global.window = { AIQR: { strings: {} } };
+require('../ob/lang/en.js'); require('../ob/lang/v4.js');
+const en = Object.assign({}, window.AIQR.strings.en, window.AIQR.strings4.en), missing = new Set();
+const dirs = ['core', 'config', 'demos', 'services', 'steps'].map((d) => path.join(root, 'ob', d));
+for (const d of dirs) for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.js'))) {
+  const src = fs.readFileSync(path.join(d, f), 'utf8');
+  for (const m of src.matchAll(/\bt\(\s*'([^']+)'\s*[,)]/g)) if (!(m[1] in en) && !Object.keys(en).some((k) => k.startsWith(m[1]))) missing.add(f + ': ' + m[1]);
 }
 console.log(missing.size ? 'MISSING:\n' + [...missing].join('\n') : 'no missing literal keys');
 process.exit(missing.size ? 1 : 0);
