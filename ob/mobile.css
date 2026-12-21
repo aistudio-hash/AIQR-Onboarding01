@@ -43,7 +43,7 @@
   .ftr .savebtn .lbl, .ftr .savebtn:hover .lbl { display: none; }
   .ftr .lbl-s, .ftr .helpbtn { display: inline-flex; }
   .ftr .lbl-s { display: block; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ftr #skipbtn .lbl { display: block; max-width: 74px; white-space: normal; text-align: center; font-size: 10.5px; }
+  .ftr #skipbtn .lbl { display: block; max-width: 74px; white-space: normal; text-align: center; font-size: 11px; }
   .ftr.playing .helpbtn { display: none; }
   .ftr .btn.pri { width: 100%; padding: 0 14px; font-size: 14px; line-height: 1.15; min-width: 0; }
   .toast { bottom: calc(var(--ftr) + 14px + env(safe-area-inset-bottom, 0px)); }
@@ -192,4 +192,37 @@
   .ch:not(.instant) { animation: mchin .42s ease both; }
   @keyframes mchin { from { opacity: 0; } to { opacity: 1; } }
   .lite .ch { animation: none; }
+}
+
+/* ---- Mobile optimisation pass (branch feat/aiqr-v3-mobile-optimized) ----
+   Phones and tablets only. Everything is inside the 899px query, so desktop (900px and wider) is unchanged.
+   pages.css loads after this file, so some selectors start with :root to win on specificity. */
+@media (max-width: 899px) {
+  /* Progress bar: a 44px tall tap area for each step; the drawn bar stays 3px / 5px. */
+  .steps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .steps button { height: 20px; touch-action: manipulation; }
+  .steps button::after { top: 8px; }
+  .steps button.now::after { top: 7px; }
+  .steps button::before { content: ''; position: absolute; left: -1px; right: -1px; top: -2px; bottom: -22px; }
+  /* Footer Save / Help labels */
+  .ftr .lbl-s { font-size: 11.5px; }
+  /* Buttons inside the demo phones */
+  .pbtn, .pbtn.sm, .fbtn { min-height: 44px; }
+  /* Sign-up page: compact plan summary (name and price left, Change plan right) and centred step label */
+  :root .f5-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center; padding: 10px 14px; }
+  :root .f5-plan .f5-pk { grid-column: 1 / -1; }
+  :root .f5-plan b, :root .f5-plan > span:not(.f5-pk) { grid-column: 1; }
+  :root .f5-plan .btn.text { grid-column: 2; grid-row: 2 / span 2; margin: 0; padding: 0 6px; align-self: center; }
+  :root .f5-steps li.now .l { left: 50%; transform: translateX(-50%); }
+  /* Digital marketing detail: the four tabs sit in a 2 x 2 grid instead of a wrapped pill */
+  :root .sub > .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 22px; overflow: visible; }
+  :root .sub > .tabs .tab { white-space: normal; text-align: center; line-height: 1.2; padding: 6px 10px; }
+  /* Small status labels */
+  .tm-st b { font-size: 12px; }
+  /* Mini website demo: keep its small print readable */
+  .w-menu, .w-bot, .browser.site .w-bot { font-size: 12px; }
+  .w-svc span, .w-foot small, .w-sec small, .browser.site .w-sec small, .w-btn.sm { font-size: 11.5px; }
+  .browser.site .bar em { font-size: 11px; }
+  /* Follow / Message buttons inside the demo phone: 44px tall tap target */
+  .c4p .fbtn { min-height: 44px; }
 }

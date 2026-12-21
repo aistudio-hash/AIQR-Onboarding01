@@ -10,3 +10,10 @@ Run a static server in the project root first: `python3 -m http.server 8123`. Ne
 | `upload.js` | With a test configuration served in place of `ob/config.js` (mock endpoints only): document upload (camera/file buttons, type and size checks, progress, preview, remove, required document blocks Continue, draft holds no file content), support menu (prefilled callback, honest received state) and the video player (custom controls, no autoplay, load error). `W=320 node upload.js`. |
 
 These run in Chromium emulation only; they are not a substitute for real iPhone Safari and Android Chrome testing.
+
+## Mobile optimisation checks (branch `feat/aiqr-v3-mobile-optimized`)
+
+| Script | What it checks |
+|---|---|
+| `mobile-audit.js` | Every page, solution detail, popup and form step at 320, 360, 375, 390, 412, 430 and 768px (touch emulation, light and dark, `LANGS=en,hi,...`): page overflow, off-screen controls, tap targets under 44px, text under 11.5px, clipped text, inputs under 16px, console and HTTP errors. Progress-step buttons are reported at 20px because their 44px tap area is a pseudo-element; check it with `elementFromPoint`. |
+| `desktop-snapshot.js OUTDIR` + `desktop-compare.js A B` | Dumps every element's box, size, font size and colours plus a screenshot for each page at 900, 1024, 1280 and 1440px. Run it before and after a change and compare the two folders: the mobile pass must produce 0 differences. |
