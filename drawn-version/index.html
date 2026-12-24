@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIQR Industry Journey Prototype</title>
+<meta name="claude:search" content="An interactive prototype of the AIQR website opening. The Amuwa logo zooms in and opens onto a blue hero that invites a visitor to pick a business type from symbols that fan out; its name fills the screen and the view flies through a letter into that category’s background and colour theme, and a 3D phone shows a matching sample business profile whose WhatsApp, Call, Directions, Website, Instagram and Facebook buttons open working demo screens. A portal transition then opens the story: an illustrated cartoon world, drawn for the chosen business, that moves sideways as the visitor scrolls past seven everyday business problems, rewinds, and tells the same story again with each problem solved. A demo button at the end opens seven feature cards that flip, then a phone with the visitor’s own business profile and working samples of rewards, WhatsApp, messages, CRM, links, website and booking.">
+<meta name="theme-color" id="themeColor" content="#0b3048">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+
+<header class="top">
+  <img class="mark-logo" src="images/amuwa-mark.png" alt="Amuwa Corporation" width="64" height="64">
+  <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog"><span class="nh">Need help? </span><b>Request a call</b></button>
+</header>
+
+<!-- Opening: the Amuwa logo zooms in and opens straight onto the hero -->
+<div class="logo-beat" aria-hidden="true"><img src="images/amuwa-logo.jpg" alt="" width="447" height="447"></div>
+
+<main>
+  <section id="intro" class="intro">
+    <div class="hero-pin" id="heroPin">
+      <div class="ask" id="ask">
+        <form class="step" id="stepType" novalidate>
+          <h1 id="qType">What kind of business do you run?</h1>
+          <div class="row">
+            <div class="dd">
+              <button type="button" class="dd-btn" id="bizType" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="qType bizType">Choose your business</button>
+              <ul class="dd-list" id="bizList" role="listbox" tabindex="-1" aria-labelledby="qType"></ul>
+            </div>
+            <input id="otherType" type="text" maxlength="30" autocomplete="off" placeholder="Type your business" aria-label="Your business type" hidden>
+            <button type="submit" class="btn">Next</button>
+          </div>
+        </form>
+        <form class="step" id="stepName" hidden novalidate>
+          <h1><label for="bizName">What’s your business name?</label></h1>
+          <div class="row">
+            <input id="bizName" type="text" maxlength="30" autocomplete="organization" required>
+          </div>
+          <div class="row">
+            <button type="button" class="btn ghost" id="backToType">Back</button>
+            <button type="submit" class="btn">Continue</button>
+          </div>
+        </form>
+      </div>
+      <div class="showcase">
+        <div class="turn" id="turn">
+          <div class="spin" id="spin">
+            <div class="phone" id="phone">
+              <i class="slice" style="--z:-8px"></i><i class="slice" style="--z:-6px"></i><i class="slice" style="--z:-4px"></i><i class="slice" style="--z:-2px"></i><i class="slice" style="--z:0px"></i><i class="slice" style="--z:2px"></i><i class="slice" style="--z:4px"></i><i class="slice" style="--z:6px"></i><i class="slice" style="--z:8px"></i>
+              <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>
+              <div class="face front mock" id="front" aria-label="Sample business profile">
+                <div class="screen">
+                  <div id="profile"></div>
+                  <div class="sheet" id="sheet" hidden></div>
+                  <div class="status" aria-hidden="true"><b>9:41</b><i class="island"></i><span><svg viewBox="0 0 18 12"><path d="M0 8h3v4H0zM5 5.5h3V12H5zM10 3h3v9h-3zM15 0h3v12h-3z"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.5 10.5 0 0 0 1.1 3.7l1.2 1.2A8.8 8.8 0 0 1 8.5 2.4zm0 3.800c1.300 0 2.600.500 3.500 1.400l1.200-1.200a6.700 6.700 0 0 0-9.400 0L5 7.600c.900-.900 2.200-1.400 3.500-1.400zm0 3.700L6.700 11.700h0L8.500 12l1.900-1.900a2.700 2.700 0 0 0-3.800 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.800" height="11.800" rx="3.600" fill="none" stroke="currentColor" stroke-width="1.100" opacity=".45"/><rect x="2.200" y="2.200" width="17" height="8.600" rx="2.200"/><path d="M25 4.300v4.400c.900-.400 1.500-1.200 1.500-2.200S25.900 4.700 25 4.300z" opacity=".5"/></svg></span></div>
+                  <i class="homebar" aria-hidden="true"></i>
+                </div>
+                <i class="sheen"></i>
+              </div>
+              <div class="face back" aria-hidden="true">
+                <span class="cams"><i></i><i></i><i></i><b></b></span>
+                <span id="qrBig"></span>
+                <strong id="backName"></strong>
+                <span class="scan">Scan to open the profile</span>
+                <i class="sheen"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="hint" id="heroHint">Scroll</span>
+      </div>
+    </div>
+  </section>
+  <div class="portal" aria-hidden="true"></div>
+
+  <section id="story" class="story" hidden aria-label="Your business day">
+    <div class="stage" id="stage">
+      <div class="film" id="film"></div>
+      <nav class="controls" aria-label="Story controls">
+        <button type="button" class="ctl" id="prev">Back</button>
+        <div class="prog">
+          <span class="phase" id="phase" aria-live="polite"></span>
+          <div class="bar" id="bar" role="progressbar" aria-label="Story progress" aria-valuemin="1"><i id="fill"></i></div>
+        </div>
+        <button type="button" class="ctl go" id="next">Next</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- After the film: what the business gets, then a phone with its own profile (demo.js) -->
+  <section id="demo" class="demo" hidden aria-label="AIQR demo">
+    <div class="d-cards">
+      <svg class="d-hills" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#f0a867" d="M0 300V130Q200 10 430 120T900 90T1330 110T1600 70V300Z"/><path fill="#e08b4f" d="M0 300V210Q260 110 560 200T1120 180T1600 190V300Z"/></svg>
+      <div class="d-title"><h2 id="demoTitle" tabindex="-1"></h2><small>Tap a card to flip it</small></div>
+      <div class="deck" id="deck"></div>
+      <button type="button" class="btn d-go" id="dGo">Try it on a phone ↓</button>
+    </div>
+    <div class="d-phone" id="dPhone">
+      <div class="ask d-side">
+        <h2>Try it yourself.</h2>
+        <div class="picks" id="picks" role="group" aria-label="Features to try"></div>
+        <div class="row d-nav"><button type="button" class="btn ghost" id="dBack">Back to the story</button><button type="button" class="btn ghost" id="dChange">Change business</button></div>
+      </div>
+      <div class="d-holder" id="dHolder"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="help" class="help" aria-labelledby="helpTitle">
+  <form id="helpForm" novalidate>
+    <button type="button" class="x" id="helpClose" aria-label="Close">×</button>
+    <h2 id="helpTitle">Request a call</h2>
+    <label>Your name <input id="callName" name="name" type="text" autocomplete="name" required></label>
+    <label>Phone number <input id="callPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    <label>Best time to call
+      <select id="callTime" name="time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+    </label>
+    <button type="submit" class="btn">Request a call</button>
+    <p class="proto" id="helpStatus" role="status">Prototype. This form is not connected yet.</p>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="world.js"></script>
+<script src="cast.js"></script>
+<script src="demo.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

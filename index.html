@@ -1,122 +1,139 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172038">
-<title>AIQR for your shop</title>
-<meta name="claude:search" content="An auto-playing onboarding story for AIQR, a QR stand for small Indian shops. The owner types a business name and type, then watches a one-minute illustrated story: customers who never return, then the same day with AIQR's QR scan, WhatsApp thank-you, gold scratch card and offers, ending in a 5x comparison, a details form and plan choice. Real shop photos per business type, Hindi voiceover with music, English screens, for phone and desktop.">
+<title>AIQR Journey, Realistic Version</title>
+<meta name="claude:search" content="An interactive prototype of the AIQR website opening. The Amuwa logo zooms in and opens onto a blue hero that invites a visitor to pick a business type from symbols that fan out; its name fills the screen and the view flies through a letter into that category’s background and colour theme, and a 3D phone shows a matching sample business profile whose WhatsApp, Call, Directions, Website, Instagram and Facebook buttons open working demo screens. A portal transition then opens the story: photographic places and people for the chosen business that move sideways as the visitor scrolls: an opening street, one everyday business problem, a rewind, and the same moments solved. A demo button at the end opens seven feature cards that flip, then a phone with the visitor’s own business profile and working samples of rewards, WhatsApp, messages, CRM, links, website and booking.">
+<meta name="theme-color" id="themeColor" content="#0b3048">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="photo.css">
 </head>
-<body data-view="start">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="ppl" viewBox="0 0 20 28"><circle cx="10" cy="6" r="5"/><path d="M2 28 Q2 13 10 13 Q18 13 18 28 Z"/></symbol>
-</svg>
-<div id="intro" class="intro" data-theme="dark" role="region" aria-label="AIQR intro">
-  <div class="i-scroll" tabindex="0">
-    <div class="i-track"><div class="i-stage">
-      <div class="i-bg"></div>
-      <canvas class="i-canvas" aria-hidden="true"></canvas>
-      <div class="i-posters" aria-hidden="true" hidden></div>
-      <div class="i-vignette"></div>
-      <div class="i-dim"></div>
-      <h1 class="i-hook"></h1>
-      <div class="i-chip i-bill"><b>₹150</b></div>
-      <div class="i-chip i-wachip"><svg viewBox="0 0 24 24" fill="#25d366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg><b>15%</b></div>
-      <div class="i-phone" aria-hidden="true"></div>
-      <div class="i-hint" aria-hidden="true"><i></i></div>
-      <button class="i-cta" type="button" tabindex="-1"></button>
-    </div></div>
-  </div>
-  <header class="i-top">
-    <span class="brand">AIQR</span>
-    <div class="i-tools">
-      <select class="i-lang" aria-label="Language"><option value="en">EN</option><option value="hi">हिं</option><option value="gu">ગુજ</option></select>
-      <button class="i-theme" type="button" aria-label="Light or dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-      <button class="i-skip" type="button">Skip intro</button>
-    </div>
-  </header>
-</div>
-<script>try{if(/[?&]nointro/.test(location.search)||sessionStorage.getItem("aiqr_intro_done"))document.getElementById("intro").remove();}catch(e){}</script>
-<div id="app">
-  <header id="top">
-    <span class="brand">AIQR</span>
-    <ol id="chapters" aria-label="Story progress"></ol>
-  </header>
+<body>
 
-  <div id="stage" aria-hidden="true">
-    <div id="photo"><img alt="" decoding="async"><div class="pshutter"></div>
-      <div class="plaque"><b data-shop></b><span data-type></span></div>
-      <div class="standcard"><svg class="qr" viewBox="0 0 7 7"></svg><b>AIQR</b><span data-t="scanJoin"></span></div>
-    </div>
-    <div class="ov rewind-fx"><i></i><i></i><i></i><b>&#9664;&#9664;</b></div>
-    <span class="ov chip sale s1" data-sale="0"></span><span class="ov chip sale s2" data-sale="1"></span><span class="ov chip sale s3" data-sale="2"></span>
-    <div class="ov bill"><p class="bill-head"><b data-shop></b><span data-t="bill"></span></p><p class="bill-row"><span data-product="0"></span><span data-price="0"></span></p><p class="bill-row miss"><span data-t="customer"></span><span data-t="unknown"></span></p><p class="bill-row miss"><span data-t="phone"></span><span data-t="unknown"></span></p></div>
-    <div class="ov calendar"><span data-day="1"></span><span data-day="7"></span><span data-day="15"></span><span data-day="30"></span></div>
-    <div class="ov scrim stat"><div class="grid20" data-lit="1"></div></div>
+<header class="top">
+  <img class="mark-logo" src="images/amuwa-mark.png" alt="Amuwa Corporation" width="64" height="64">
+  <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog"><span class="nh">Need help? </span><b>Request a call</b></button>
+</header>
 
-    <div class="ov phone join">
-      <p class="ph-head"><b data-shop></b><span data-t="joinGift"></span></p>
-      <p class="ph-field"><span class="typed" data-name></span></p>
-      <p class="ph-field"><span class="typed late">98••• ••421</span></p>
-      <p class="ph-btn" data-t="joinBtn"></p>
-    </div>
-    <span class="ov chip notif" data-t="newLead"></span>
+<!-- Opening: the Amuwa logo zooms in and opens straight onto the hero -->
+<div class="logo-beat" aria-hidden="true"><img src="images/amuwa-logo.jpg" alt="" width="447" height="447"></div>
 
-    <div class="ov phone chat">
-      <p class="chat-head"><i></i><b data-shop></b></p>
-      <p class="bubble" data-t="waMessage"></p>
-      <div class="gift">
-        <p class="gift-top"><span data-t="gift"></span><b data-shop></b></p>
-        <div class="prize">
-          <b data-offer="big"></b><span data-offer="small"></span><code data-coupon></code><small data-t="valid"></small>
-          <div class="scratch"></div>
+<main>
+  <section id="intro" class="intro">
+    <div class="hero-pin" id="heroPin">
+      <div class="ask" id="ask">
+        <form class="step" id="stepType" novalidate>
+          <h1 id="qType">What kind of business do you run?</h1>
+          <div class="row">
+            <div class="dd">
+              <button type="button" class="dd-btn" id="bizType" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="qType bizType">Choose your business</button>
+              <ul class="dd-list" id="bizList" role="listbox" tabindex="-1" aria-labelledby="qType"></ul>
+            </div>
+            <input id="otherType" type="text" maxlength="30" autocomplete="off" placeholder="Type your business" aria-label="Your business type" hidden>
+            <button type="submit" class="btn">Next</button>
+          </div>
+        </form>
+        <form class="step" id="stepName" hidden novalidate>
+          <h1><label for="bizName">What’s your business name?</label></h1>
+          <div class="row">
+            <input id="bizName" type="text" maxlength="30" autocomplete="organization" required>
+          </div>
+          <div class="row">
+            <button type="button" class="btn ghost" id="backToType">Back</button>
+            <button type="submit" class="btn">Continue</button>
+          </div>
+        </form>
+      </div>
+      <div class="showcase">
+        <div class="turn" id="turn">
+          <div class="spin" id="spin">
+            <div class="phone" id="phone">
+              <i class="slice" style="--z:-8px"></i><i class="slice" style="--z:-6px"></i><i class="slice" style="--z:-4px"></i><i class="slice" style="--z:-2px"></i><i class="slice" style="--z:0px"></i><i class="slice" style="--z:2px"></i><i class="slice" style="--z:4px"></i><i class="slice" style="--z:6px"></i><i class="slice" style="--z:8px"></i>
+              <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>
+              <div class="face front mock" id="front" aria-label="Sample business profile">
+                <div class="screen">
+                  <div id="profile"></div>
+                  <div class="sheet" id="sheet" hidden></div>
+                  <div class="status" aria-hidden="true"><b>9:41</b><i class="island"></i><span><svg viewBox="0 0 18 12"><path d="M0 8h3v4H0zM5 5.5h3V12H5zM10 3h3v9h-3zM15 0h3v12h-3z"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.4c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.5 10.5 0 0 0 1.1 3.7l1.2 1.2A8.8 8.8 0 0 1 8.5 2.4zm0 3.800c1.300 0 2.600.500 3.500 1.400l1.200-1.200a6.700 6.700 0 0 0-9.400 0L5 7.600c.900-.900 2.200-1.400 3.500-1.400zm0 3.700L6.700 11.700h0L8.500 12l1.900-1.900a2.700 2.700 0 0 0-3.800 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.800" height="11.800" rx="3.600" fill="none" stroke="currentColor" stroke-width="1.100" opacity=".45"/><rect x="2.200" y="2.200" width="17" height="8.600" rx="2.200"/><path d="M25 4.300v4.400c.900-.400 1.500-1.200 1.500-2.200S25.900 4.700 25 4.300z" opacity=".5"/></svg></span></div>
+                  <i class="homebar" aria-hidden="true"></i>
+                </div>
+                <i class="sheen"></i>
+              </div>
+              <div class="face back" aria-hidden="true">
+                <span class="cams"><i></i><i></i><i></i><b></b></span>
+                <span id="qrBig"></span>
+                <strong id="backName"></strong>
+                <span class="scan">Scan to open the profile</span>
+                <i class="sheen"></i>
+              </div>
+            </div>
+          </div>
         </div>
+        <span class="hint" id="heroHint">Scroll</span>
       </div>
     </div>
-
-    <div class="ov phone list">
-      <p class="ph-head"><b data-t="listTitle"></b></p>
-      <ul class="names"></ul>
-      <p class="ph-btn" data-t="sendOffer"></p>
-      <p class="sent" data-t="sent"></p>
-      <span class="fly f1"></span><span class="fly f2"></span><span class="fly f3"></span>
-    </div>
-
-    <span class="ov chip coupon k1" data-back="0"></span><span class="ov chip coupon k2" data-back="1"></span><span class="ov chip coupon k3" data-back="2"></span>
-
-    <div class="ov scrim compare">
-      <div class="side-a"><p data-t="without"></p><div class="grid20" data-lit="1"></div><p class="ret" data-ret="1"></p></div>
-      <div class="side-b"><p data-t="withAiqr"></p><div class="grid20" data-lit="5"></div><p class="ret" data-ret="5"></p></div>
-      <b class="stamp">5x</b>
-    </div>
-    <span class="ov glow"></span>
-    <div class="ov confetti"></div>
-  </div>
-
-  <section id="side">
-    <div id="caption" aria-live="polite">
-      <h1 id="line"></h1>
-      <p id="sub"></p>
-      <p id="foot"></p>
-    </div>
-    <div id="controls">
-      <button id="pause" type="button" class="ctl"></button>
-      <button id="sound" type="button" class="ctl" aria-pressed="true"></button>
-      <button id="skip" type="button" class="ctl ghost"></button>
-    </div>
-    <div id="panel"></div>
   </section>
-</div>
-<script src="intro.bundle.js" defer></script>
-<script src="config.js"></script>
-<script src="voice.js"></script>
-<script src="logic.js"></script>
-<script src="scenes.js"></script>
+  <div class="portal" aria-hidden="true"></div>
+
+  <section id="story" class="story" hidden aria-label="Your business day">
+    <div class="stage" id="stage">
+      <div class="film" id="film"></div>
+      <nav class="controls" aria-label="Story controls">
+        <button type="button" class="ctl" id="prev">Back</button>
+        <div class="prog">
+          <span class="phase" id="phase" aria-live="polite"></span>
+          <div class="bar" id="bar" role="progressbar" aria-label="Story progress" aria-valuemin="1"><i id="fill"></i></div>
+        </div>
+        <button type="button" class="ctl go" id="next">Next</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- After the film: what the business gets, then a phone with its own profile (demo.js) -->
+  <section id="demo" class="demo" hidden aria-label="AIQR demo">
+    <div class="d-cards">
+      <svg class="d-hills" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#f0a867" d="M0 300V130Q200 10 430 120T900 90T1330 110T1600 70V300Z"/><path fill="#e08b4f" d="M0 300V210Q260 110 560 200T1120 180T1600 190V300Z"/></svg>
+      <div class="d-title"><h2 id="demoTitle" tabindex="-1"></h2><small>Tap a card to flip it</small></div>
+      <div class="deck" id="deck"></div>
+      <button type="button" class="btn d-go" id="dGo">Try it on a phone ↓</button>
+    </div>
+    <div class="d-phone" id="dPhone">
+      <div class="ask d-side">
+        <h2>Try it yourself.</h2>
+        <div class="picks" id="picks" role="group" aria-label="Features to try"></div>
+        <div class="row d-nav"><button type="button" class="btn ghost" id="dBack">Back to the story</button><button type="button" class="btn ghost" id="dChange">Change business</button></div>
+      </div>
+      <div class="d-holder" id="dHolder"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="help" class="help" aria-labelledby="helpTitle">
+  <form id="helpForm" novalidate>
+    <button type="button" class="x" id="helpClose" aria-label="Close">×</button>
+    <h2 id="helpTitle">Request a call</h2>
+    <label>Your name <input id="callName" name="name" type="text" autocomplete="name" required></label>
+    <label>Phone number <input id="callPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    <label>Best time to call
+      <select id="callTime" name="time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+    </label>
+    <button type="submit" class="btn">Request a call</button>
+    <p class="proto" id="helpStatus" role="status">Prototype. This form is not connected yet.</p>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
 <script src="app.js"></script>
+<script src="photo.js"></script>
+<script src="world.js"></script>
+<script src="cast.js"></script>
+<script src="demo.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
